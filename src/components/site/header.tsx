@@ -51,8 +51,8 @@ export function SiteHeader() {
               key={n.href}
               href={n.href}
               aria-current={isActive(pathname, n.href) ? "page" : undefined}
-              className={`relative px-3 py-2 text-[14px] font-medium transition-colors hover:text-signal ${
-                isActive(pathname, n.href) ? "text-ink after:absolute after:inset-x-3 after:-bottom-px after:h-[2px] after:bg-ink" : "text-ink-2"
+              className={`relative px-2 py-2 text-[14px] font-medium lg:px-3 transition-colors hover:text-signal ${
+                isActive(pathname, n.href) ? "text-ink after:absolute after:inset-x-2 after:-bottom-px lg:after:inset-x-3 after:h-[2px] after:bg-ink" : "text-ink-2"
               }`}
             >
               {n.label}
@@ -60,7 +60,7 @@ export function SiteHeader() {
           ))}
           <PendingLink
             href="/magazine"
-            className={`group ml-3 flex items-center gap-2 border-2 border-ink px-3 py-1.5 text-[13px] font-semibold transition-colors hover:bg-ink hover:text-paper ${
+            className={`group ml-2 flex shrink-0 items-center gap-2 whitespace-nowrap border-2 border-ink px-3 py-1.5 text-[13px] font-semibold transition-colors hover:bg-ink hover:text-paper ${
               pathname.startsWith("/magazine") ? "bg-ink text-paper" : ""
             }`}
           >
