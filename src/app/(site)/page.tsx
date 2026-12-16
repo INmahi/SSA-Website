@@ -71,7 +71,7 @@ export default async function HomePage() {
         </div>
         <HeroWheel slides={slides} />
         <div className="pointer-events-none relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-start px-5 pb-0 pt-[calc(var(--header-h)+1.5rem)] md:justify-center md:px-10 md:pb-12 md:pt-[calc(var(--header-h)+2rem)]">
-          <div className="pointer-events-none relative z-10 max-w-3xl md:max-w-[52%]">
+          <div className="pointer-events-none relative z-10 max-w-3xl max-md:my-auto max-md:py-6 md:max-w-[52%]">
             <p className="eyebrow mb-6 !text-ink">
               <span className="mr-2 inline-block h-2 w-2 bg-signal align-middle" /> {C.hero.kicker}
             </p>
@@ -91,7 +91,8 @@ export default async function HomePage() {
               </PendingLink>
             </div>
           </div>
-          <div className="-mx-5 mt-auto pt-6 md:hidden">
+          {/* Top padding clears the half of the front photo that rises above the wheel rim, plus a gap below the buttons. */}
+          <div className="-mx-5 pt-[calc(min(60vw,30svh)*0.36+2.5rem)] md:hidden">
             <HeroWheel slides={slides} side="bottom" />
           </div>
         </div>

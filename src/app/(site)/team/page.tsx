@@ -12,24 +12,27 @@ export const metadata: Metadata = { title: "Team", description: "The people who 
 const GROUPS: { id: string; title: string }[] = [
   { id: "advisor", title: "Advisors" },
   { id: "executive", title: "Executive committee" },
-  { id: "member", title: "Executive members" },
+  { id: "member", title: "Assistants and co-ordinators" },
 ];
 
 function Person({ m, i }: { m: TeamMember; i: number }) {
   return (
-    <li className="group border-b border-r border-line p-5" data-reveal style={{ "--reveal-i": i % 6 } as React.CSSProperties}>
-      <div className="relative aspect-square overflow-hidden bg-paper-2">
+    <li className="group border-b border-r border-line p-4 md:p-5" data-reveal style={{ "--reveal-i": i % 6 } as React.CSSProperties}>
+      <div className="relative aspect-square overflow-hidden rounded-xl bg-paper-2">
         {m.photo_url ? (
-          <Image src={mediaUrl(m.photo_url)!} alt={m.name} fill sizes="(min-width:1024px) 20vw, 50vw" className="object-cover grayscale transition duration-500 group-hover:grayscale-0" />
+          <Image
+            src={mediaUrl(m.photo_url)!}
+            alt={m.name}
+            fill
+            sizes="(min-width:1024px) 18vw, 45vw"
+            className="object-cover object-[50%_22%] transition duration-500 group-hover:scale-[1.03]"
+          />
         ) : (
           <span className="display absolute inset-0 flex items-center justify-center text-5xl text-ink/25">{initials(m.name)}</span>
         )}
       </div>
-      <p className="eyebrow mt-4 !text-signal">{m.role}</p>
-      <p className="headline mt-1 text-lg">{m.name}</p>
-      {(m.department || m.session) && (
-        <p className="mt-1 text-[13px] text-mute">{[m.department, m.session && `Session ${m.session}`].filter(Boolean).join(" · ")}</p>
-      )}
+      <p className="headline mt-4 text-[17px] leading-snug md:text-lg">{m.name}</p>
+      <p className="mt-1 text-[13.5px] text-signal">{m.role}</p>
     </li>
   );
 }
@@ -41,8 +44,8 @@ export default async function TeamPage() {
       <PageHead
         n="02"
         kicker="Team"
-        title="The people."
-        intro="SUST Science Arena is run by students, with faculty advisors. Committees change each year."
+        title="21st Executive Committee"
+        intro="The students who run SUST Science Arena this year."
       />
       <div className="mx-auto mt-16 max-w-[1440px] px-5 md:px-10">
         {team.length === 0 ? (

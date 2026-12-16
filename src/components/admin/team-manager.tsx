@@ -10,7 +10,7 @@ import { ImageUpload } from "./image-upload";
 const GROUPS = [
   ["advisor", "Advisor"],
   ["executive", "Executive committee"],
-  ["member", "Executive member"],
+  ["member", "Assistant or co-ordinator"],
 ];
 
 const blank: MemberInput = { name: "", role: "", team_group: "executive", department: "", session: "", photo_url: null, sort: 100, active: true };
