@@ -8,6 +8,7 @@ const ITEMS = [
   { href: "/admin/content", label: "Homepage text", admin: true },
   { href: "/admin/events", label: "Events", admin: false },
   { href: "/admin/team", label: "Committee", admin: false },
+  { href: "/admin/alumni", label: "Alumni", admin: true },
   { href: "/magazine/review", label: "Magazine reviews", admin: false },
   { href: "/admin/messages", label: "Messages", admin: true },
   { href: "/admin/users", label: "People & roles", admin: true },

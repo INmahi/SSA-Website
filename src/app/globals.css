@@ -441,3 +441,14 @@ body {
     flex-grow: 1.9;
   }
 }
+
+/* Alumni capsules: smooth open */
+.alumni-capsule::details-content {
+  block-size: 0;
+  overflow: hidden;
+  transition: block-size 0.35s ease, content-visibility 0.35s allow-discrete;
+}
+.alumni-capsule[open]::details-content { block-size: auto; }
+@supports (interpolate-size: allow-keywords) {
+  :root { interpolate-size: allow-keywords; }
+}

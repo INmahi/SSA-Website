@@ -2,7 +2,7 @@ import Link from "next/link";
 import { SiteWordmark } from "@/components/brand/marks";
 
 const COLS: { title: string; links: [string, string][] }[] = [
-  { title: "Club", links: [["Events", "/events"], ["Team", "/team"], ["Contact", "/contact"]] },
+  { title: "Club", links: [["Events", "/events"], ["Team", "/team"], ["Alumni", "/alumni"], ["Contact", "/contact"]] },
   { title: "Magazine", links: [["Latest", "/magazine"], ["Write", "/magazine/write"], ["Sign up", "/auth/signup"]] },
   { title: "Follow", links: [["Facebook ↗", "https://www.facebook.com/SUSTScienceArena"]] },
 ];

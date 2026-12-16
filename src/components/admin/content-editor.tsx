@@ -38,6 +38,9 @@ const LABELS: Record<string, string> = {
   icon: "Icon (circle, talk, school, code, telescope, festival or atom)",
   photos: "Hero photo wheel",
   text: "Details shown on hover",
+  committees: "Executive committees (newest first)",
+  date: "Date formed",
+  members: "Members, one per line as Role: Name",
 };
 
 type Json = string | number | boolean | null | Json[] | { [k: string]: Json };
@@ -54,9 +57,9 @@ function blankLike(v: Json): Json {
 }
 
 function TextInput({ value, onChange, name }: { value: string; onChange: (v: string) => void; name: string }) {
-  const long = value.length > 70 || ["intro", "d", "more", "text"].includes(name);
+  const long = value.length > 70 || ["intro", "d", "more", "text", "members"].includes(name);
   return long ? (
-    <textarea value={value} onChange={(e) => onChange(e.target.value)} rows={3} className={`${inputClass} h-auto py-2.5`} />
+    <textarea value={value} onChange={(e) => onChange(e.target.value)} rows={name === "members" ? 14 : 3} className={`${inputClass} h-auto py-2.5`} />
   ) : (
     <input value={value} onChange={(e) => onChange(e.target.value)} className={inputClass} />
   );
@@ -151,7 +154,7 @@ export function ContentEditor({ contentKey, initial, defaults, userId }: { conte
   const save = () =>
     start(async () => {
       const res = await saveSiteContent(contentKey, value);
-      setMsg(res.ok ? { ok: true, text: "Saved. The homepage updates within a minute." } : { ok: false, text: res.error });
+      setMsg(res.ok ? { ok: true, text: "Saved. The site updates within a minute." } : { ok: false, text: res.error });
       if (res.ok) setDirty(false);
     });
 

@@ -146,3 +146,13 @@ export const getHomeContent = cache(async () => {
     return mergeContent(HOME_DEFAULTS, data?.value);
   }, HOME_DEFAULTS, "home content");
 });
+
+export const getAlumniContent = cache(async () => {
+  const { mergeContent } = await import("./content");
+  const { ALUMNI_DEFAULTS } = await import("./alumni-data");
+  return safe(async () => {
+    const { data, error } = await createPublicClient().from("site_content").select("value").eq("key", "alumni").maybeSingle();
+    if (error) throw error;
+    return mergeContent(ALUMNI_DEFAULTS, data?.value);
+  }, ALUMNI_DEFAULTS, "alumni content");
+});

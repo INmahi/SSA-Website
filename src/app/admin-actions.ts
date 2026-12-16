@@ -23,6 +23,7 @@ export async function saveSiteContent(key: string, value: unknown): Promise<Resu
     const { error } = await supabase.from("site_content").upsert({ key, value, updated_at: new Date().toISOString(), updated_by: user!.id });
     if (error) throw new Error(error.message);
     revalidatePath("/");
+    if (key === "alumni") revalidatePath("/alumni");
     return { ok: true };
   } catch (e) {
     return fail(e);
