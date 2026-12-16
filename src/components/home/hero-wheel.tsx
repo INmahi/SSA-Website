@@ -68,7 +68,14 @@ export function HeroWheel({ slides, side = "right" }: { slides: WheelSlide[]; si
       }
       style={
         bottom
-          ? { ["--R" as string]: "min(60vw, 30svh)", width: "calc(var(--R) * 2)", height: "var(--R)" }
+          ? {
+              ["--R" as string]: "min(60vw, 30svh)",
+              width: "calc(var(--R) * 2)",
+              // Only the top of the wheel shows: cut just below the photos so no empty spokes
+              // sit between the slider and the next section. Photos may still rise above the top.
+              height: "calc(var(--R) * 0.5)",
+              clipPath: "inset(-100vh -100vw 0 -100vw)",
+            }
           : { width: "var(--R)", height: "calc(var(--R) * 2)" }
       }
       onPointerDown={(e) => {

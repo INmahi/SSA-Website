@@ -65,7 +65,7 @@ export default async function HomePage() {
     <main>
 
       {/* Hero */}
-      <section data-deck aria-labelledby="hero-title" className="deck-section flex min-h-svh flex-col overflow-hidden [--R:min(50svh,30vw)] xl:[--R:min(56svh,38vw)]">
+      <section data-deck aria-labelledby="hero-title" className="deck-section flex flex-col overflow-hidden md:min-h-svh [--R:min(50svh,30vw)] xl:[--R:min(56svh,38vw)]">
         <div className="absolute inset-0 z-0 opacity-70">
           <FieldLines />
         </div>
@@ -92,7 +92,7 @@ export default async function HomePage() {
             </div>
           </div>
           {/* Top padding clears the half of the front photo that rises above the wheel rim, plus a gap below the buttons. */}
-          <div className="-mx-5 pt-[calc(min(60vw,30svh)*0.36+2.5rem)] md:hidden">
+          <div className="-mx-5 pt-[calc(min(60vw,30svh)*0.36+1.25rem)] md:hidden">
             <HeroWheel slides={slides} side="bottom" />
           </div>
         </div>
