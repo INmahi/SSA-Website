@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
+import { buttonClass } from "@/components/ui/button-class";
 import { PageHead } from "@/components/site/page-head";
 import { getTeam } from "@/lib/data";
 import { initials } from "@/lib/format";
@@ -74,6 +76,15 @@ export default async function TeamPage() {
             ))}
           </>
         )}
+        <section className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-md border border-ink bg-card px-5 py-5 md:px-8 md:py-6" data-reveal>
+          <div>
+            <h2 className="headline text-xl md:text-2xl">Our respected alumni</h2>
+            <p className="mt-1 text-[14.5px] text-ink-2">Meet the previous executive committees who built SUST Science Arena.</p>
+          </div>
+          <Link href="/alumni" className={buttonClass("ink")}>
+            View alumni
+          </Link>
+        </section>
       </div>
     </main>
   );

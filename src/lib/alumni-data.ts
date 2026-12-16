@@ -7,7 +7,7 @@ export type AlumniCommittee = { title: string; date: string; members: string };
 export type AlumniContent = { intro: string; committees: AlumniCommittee[] };
 
 export const ALUMNI_DEFAULTS: AlumniContent = {
-  "intro": "Every executive committee that has led SUST Science Arena. Open one to see who served.",
+  "intro": "Previous executive committees that have led SUST Science Arena. Open one to see who served.",
   "committees": [
     {
       "title": "20th Executive Committee",
