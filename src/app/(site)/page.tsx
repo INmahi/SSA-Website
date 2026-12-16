@@ -20,7 +20,7 @@ export const revalidate = 300;
 function Backdrop({ plate }: { plate: PlateKind }) {
   return (
     <div className="deck-bg" aria-hidden>
-      <PlateLayer kind={plate} color="var(--color-ink)" className="absolute inset-0 opacity-[0.09]" />
+      <PlateLayer kind={plate} color="var(--color-ink)" className="absolute inset-0 opacity-[0.2]" />
       <div className="deck-fade" />
     </div>
   );
@@ -66,7 +66,8 @@ export default async function HomePage() {
 
       {/* Hero */}
       <section data-deck aria-labelledby="hero-title" className="deck-section flex min-h-svh flex-col overflow-hidden [--R:min(50svh,30vw)] xl:[--R:min(56svh,38vw)]">
-        <div className="absolute inset-0 z-0 opacity-70">
+        {/* Field lines fade out before the hero's bottom edge, so they never run into the next section. */}
+        <div className="absolute inset-0 z-0 opacity-70 [mask-image:linear-gradient(to_bottom,black_70%,transparent_96%)]">
           <FieldLines />
         </div>
         <HeroWheel slides={slides} />

@@ -207,8 +207,8 @@ body {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(120% 80% at 70% 40%, transparent 0%, var(--color-paper) 75%),
-    linear-gradient(180deg, color-mix(in oklab, var(--color-paper) 30%, transparent) 0%, transparent 30%, transparent 70%, color-mix(in oklab, var(--color-paper) 60%, transparent) 100%);
+    radial-gradient(130% 95% at 65% 45%, transparent 35%, color-mix(in oklab, var(--color-paper) 55%, transparent) 100%),
+    linear-gradient(180deg, color-mix(in oklab, var(--color-paper) 30%, transparent) 0%, transparent 25%, transparent 75%, color-mix(in oklab, var(--color-paper) 40%, transparent) 100%);
 }
 
 /* ---------- Article prose ---------- */
