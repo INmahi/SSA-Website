@@ -493,3 +493,49 @@ body {
     animation: none;
   }
 }
+
+/* ---------- Event registration page ---------- */
+.reg-page { clip-path: inset(0); min-height: 100svh; }
+.reg-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: var(--color-paper); }
+.reg-grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--color-signal) 9%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--color-signal) 9%, transparent) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 35%, #000 30%, transparent 80%);
+}
+.reg-glow {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(40rem 30rem at 85% 10%, color-mix(in srgb, var(--color-signal) 14%, transparent), transparent 70%),
+    radial-gradient(30rem 24rem at 5% 90%, color-mix(in srgb, var(--color-signal) 10%, transparent), transparent 70%);
+}
+.reg-orbit {
+  position: absolute; right: 1.5rem; top: 1.5rem; width: 64px; height: 64px;
+  border: 1px solid color-mix(in srgb, var(--color-signal) 45%, transparent); border-radius: 50%;
+  transform: rotateX(62deg) rotateZ(20deg);
+}
+.reg-orbit span {
+  position: absolute; left: 50%; top: -4px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%;
+  background: var(--color-signal); transform-origin: 4px 36px; animation: reg-orbit 4s linear infinite;
+}
+@keyframes reg-orbit { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .reg-orbit span { animation: none; } }
+@media (max-width: 640px) { .reg-orbit { width: 44px; height: 44px; right: 1rem; top: 1rem; } .reg-orbit span { transform-origin: 4px 26px; } }
+
+.reg-q { counter-increment: regq; }
+.reg-form { counter-reset: regq; }
+.reg-q > .reg-q-label::before {
+  content: counter(regq, decimal-leading-zero);
+  margin-right: 0.6rem;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 11px; letter-spacing: 0.08em; color: var(--color-signal);
+}
+.reg-form input:not([type="radio"]):not([type="checkbox"]),
+.reg-form select,
+.reg-form textarea { border-radius: 6px; background: color-mix(in srgb, var(--color-card) 85%, transparent); }
+.reg-form input:focus, .reg-form select:focus, .reg-form textarea:focus {
+  border-color: var(--color-signal);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-signal) 15%, transparent);
+}

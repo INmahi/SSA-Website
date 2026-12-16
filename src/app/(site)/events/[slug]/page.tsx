@@ -3,9 +3,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getEvent, getEvents } from "@/lib/data";
-import { formatDateRange, formatTime } from "@/lib/format";
+import { formatDate, formatDateRange, formatTime } from "@/lib/format";
 import { mediaUrl } from "@/lib/storage";
 import { EVENT_CATEGORIES } from "@/lib/types";
+import { regState } from "@/lib/registration";
+import { buttonClass } from "@/components/ui/button-class";
 
 export const revalidate = 300;
 
@@ -27,6 +29,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
   const idx = all.findIndex((x) => x.id === e.id);
   const newer = idx > 0 ? all[idx - 1] : null;
   const older = idx >= 0 && idx < all.length - 1 ? all[idx + 1] : null;
+  const reg = regState({ reg_mode: e.reg_mode ?? "off", reg_opens_at: e.reg_opens_at ?? null, reg_closes_at: e.reg_closes_at ?? null });
 
   return (
     <main className="pb-24">
@@ -61,6 +64,25 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
                 </div>
               )}
             </dl>
+            {reg !== "off" && (
+              <div className="mt-8 flex flex-wrap items-center gap-4 rounded-md border border-line bg-card p-5">
+                {reg === "open" ? (
+                  <>
+                    <a href={`/events/${e.slug}/register`} className={buttonClass("primary", "h-12 px-7")}>
+                      Register now <span aria-hidden>→</span>
+                    </a>
+                    <span className="text-[14px] text-ink-2">
+                      {e.reg_closes_at ? `Registration closes on ${formatDate(e.reg_closes_at)}.` : "Registration is open."}
+                      {e.reg_mode === "members" ? " For SSA members." : ""}
+                    </span>
+                  </>
+                ) : (
+                  <span className="text-[15px] text-ink-2">
+                    {reg === "upcoming" ? `Registration opens on ${formatDate(e.reg_opens_at!)}.` : "Registration for this event has closed."}
+                  </span>
+                )}
+              </div>
+            )}
           </div>
         </div>
 

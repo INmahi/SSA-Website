@@ -9,7 +9,7 @@ export const metadata = { title: "Events" };
 
 export default async function AdminEvents() {
   const { supabase } = await getViewer();
-  const { data } = await supabase.from("events").select("id, title, category, starts_at, published").order("starts_at", { ascending: false, nullsFirst: true });
+  const { data } = await supabase.from("events").select("id, title, category, starts_at, published, reg_mode").order("starts_at", { ascending: false, nullsFirst: true });
   return (
     <>
       <AdminHead title="Events" intro="Add new events, fix details, change photos, or hide old ones." action={<Link href="/admin/events/new" className={buttonClass("primary", "h-10")}>+ New event</Link>} />
@@ -21,7 +21,10 @@ export default async function AdminEvents() {
                 <span className="block font-semibold">{e.title}</span>
                 <span className="text-[13px] text-mute">{EVENT_CATEGORIES[e.category] ?? "Event"} · {formatDate(e.starts_at) || "No date"}</span>
               </span>
-              {!e.published && <span className="bg-paper-2 px-2 py-0.5 text-[12px]">Hidden</span>}
+              <span className="flex gap-2">
+                {e.reg_mode && e.reg_mode !== "off" && <span className="bg-signal px-2 py-0.5 text-[12px] text-paper">Registration on</span>}
+                {!e.published && <span className="bg-paper-2 px-2 py-0.5 text-[12px]">Hidden</span>}
+              </span>
             </Link>
           </li>
         ))}

@@ -69,6 +69,14 @@ export type EventItem = {
   cover_url: string | null;
   gallery: string[];
   source_url: string | null;
+  reg_mode?: "off" | "members" | "anyone";
+  reg_opens_at?: string | null;
+  reg_closes_at?: string | null;
+  reg_capacity?: number | null;
+  reg_intro?: string | null;
+  reg_fields?: import("./registration").RegField[];
+  reg_payment?: boolean;
+  reg_banner?: string | null;
 };
 
 export type TeamMember = {

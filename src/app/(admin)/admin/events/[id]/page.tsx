@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { buttonClass } from "@/components/ui/button-class";
 import { AdminHead } from "@/components/admin/admin-head";
 import { EventForm } from "@/components/admin/event-form";
 import { getViewer } from "@/lib/data";
@@ -13,7 +15,15 @@ export default async function EditEvent({ params, searchParams }: { params: Prom
   if (!e) notFound();
   return (
     <>
-      <AdminHead title={e.title} intro={created ? "Event created. It's on the site now." : undefined} />
+      <AdminHead
+        title={e.title}
+        intro={created ? "Event created. It's on the site now." : undefined}
+        action={
+          <Link href={`/admin/events/${e.id}/registration`} className={buttonClass("ink", "h-10")}>
+            Registration{e.reg_mode && e.reg_mode !== "off" ? " (on)" : ""} →
+          </Link>
+        }
+      />
       <EventForm
         userId={user!.id}
         initial={{
