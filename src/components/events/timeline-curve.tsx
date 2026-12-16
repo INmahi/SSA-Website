@@ -29,8 +29,23 @@ export function TimelineCurve({ children, className = "" }: { children: React.Re
         return [x, y] as const;
       };
       const r = { width: el.offsetWidth, height: el.offsetHeight };
-      const pts = [...el.querySelectorAll<HTMLElement>("[data-node]")].filter((n) => n.offsetParent !== null).map(pos);
-      if (pts.length === 0) return setGeo(null);
+      const nodes = [...el.querySelectorAll<HTMLElement>("[data-node]")].filter((n) => n.offsetParent !== null);
+      if (nodes.length === 0) return setGeo(null);
+      // On phones, between two events the line swings wide into the open space beside the
+      // first card, over towards the side the next card sits on, so the cards can stay wide.
+      // On wider screens the cards sit side by side, so the line just weaves between them.
+      const amp = window.innerWidth < 768 ? r.width * 0.3 : 0;
+      const pts: (readonly [number, number])[] = [];
+      nodes.forEach((n, i) => {
+        const p = pos(n);
+        const prev = nodes[i - 1];
+        if (amp && prev?.dataset.side && n.dataset.side) {
+          const q = pos(prev);
+          const dir = n.dataset.side === "left" ? -1 : 1;
+          pts.push([r.width / 2 + dir * amp, (q[1] + p[1]) / 2]);
+        }
+        pts.push(p);
+      });
       const first = pts[0];
       const last = pts[pts.length - 1];
       const all = [[first[0], 0] as const, ...pts, [last[0], r.height] as const];

@@ -59,24 +59,25 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
                     // Sides alternate across the whole list, so two events in a row never share a side.
                     const left = sideOf.get(e.id) ?? true;
                     return (
-                      <li key={e.id} className={`relative grid grid-cols-2 ${i > 0 ? "mt-4 md:mt-2" : ""}`}>
-                        {/* Dot on the curve, a short tick out to the card, and the date on the other side of the line. */}
+                      <li key={e.id} className={`relative [--cw:62%] md:[--cw:45%] ${i > 0 ? "mt-6 md:-mt-6" : ""}`}>
+                        {/* Dot on the curve at the card's inner edge, a short tick to the card, and the date on the open side. */}
                         <span
                           data-node
+                          data-side={left ? "left" : "right"}
                           className={`absolute top-[40px] z-10 -ml-[7px] -mt-[7px] h-3.5 w-3.5 rounded-full border-2 border-signal bg-paper md:top-[50px] ${
-                            left ? "left-[calc(50%-14px)] md:left-[calc(50%-40px)]" : "left-[calc(50%+14px)] md:left-[calc(50%+40px)]"
+                            left ? "left-[calc(var(--cw)+16px)]" : "left-[calc(100%-var(--cw)-16px)]"
                           }`}
                         />
                         <span
                           aria-hidden
-                          className={`absolute top-[40px] h-px w-[14px] bg-signal/50 md:top-[50px] md:w-[40px] ${
-                            left ? "left-[calc(50%-28px)] md:left-[calc(50%-80px)]" : "left-[calc(50%+14px)] md:left-[calc(50%+40px)]"
+                          className={`absolute top-[40px] h-px w-[16px] bg-signal/50 md:top-[50px] ${
+                            left ? "left-[var(--cw)]" : "left-[calc(100%-var(--cw)-16px)]"
                           }`}
                         />
                         <time
                           dateTime={e.starts_at ?? undefined}
-                          className={`absolute top-[40px] max-w-[9.5rem] -translate-y-1/2 font-mono text-[11px] uppercase leading-tight tracking-[0.06em] text-signal md:top-[50px] md:max-w-none md:text-[12px] ${
-                            left ? "left-[calc(50%+26px)] text-left md:left-[calc(50%+58px)]" : "right-[calc(50%+26px)] text-right md:right-[calc(50%+58px)]"
+                          className={`absolute top-[40px] max-w-[calc(100%-var(--cw)-36px)] -translate-y-1/2 font-mono text-[11px] uppercase leading-tight tracking-[0.06em] text-signal md:top-[50px] md:text-[12px] ${
+                            left ? "left-[calc(var(--cw)+32px)] text-left" : "right-[calc(var(--cw)+32px)] text-right"
                           }`}
                         >
                           {formatDateRange(e.starts_at, e.ends_at)}
@@ -84,12 +85,12 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
                         <article
                           data-reveal={left ? "left" : "right"}
                           className={`group relative grid content-start gap-3 py-2 md:gap-4 ${
-                            left ? "col-start-1 mr-7 text-right md:mr-20 md:grid-cols-[1fr_128px]" : "col-start-2 ml-7 md:ml-20 md:grid-cols-[128px_1fr]"
+                            left ? "w-[var(--cw)] text-right md:grid-cols-[1fr_160px]" : "ml-auto w-[var(--cw)] md:grid-cols-[160px_1fr]"
                           }`}
                         >
                           <div className={`relative aspect-[4/3] overflow-hidden rounded-xl bg-paper-2 ${left ? "md:order-2" : ""}`}>
                             {e.cover_url ? (
-                              <Image src={mediaUrl(e.cover_url)!} alt="" fill sizes="(min-width:768px) 128px, 45vw" className="object-cover grayscale-[30%] transition duration-500 group-hover:grayscale-0" />
+                              <Image src={mediaUrl(e.cover_url)!} alt="" fill sizes="(min-width:768px) 160px, 60vw" className="object-cover grayscale-[30%] transition duration-500 group-hover:grayscale-0" />
                             ) : (
                               <PlateLayer kind={PLATE_FOR[e.category] ?? "contour"} className="absolute inset-0 text-signal/40" />
                             )}
