@@ -542,7 +542,7 @@ body {
 .slip-copy-tag[data-copied] { background: #fff; color: var(--color-cobalt); }
 @media (hover: hover) and (pointer: fine) { .slip-copy:hover .slip-copy-tag { background: rgba(255,255,255,0.15); } }
 .lab-mark { background: linear-gradient(transparent 58%, color-mix(in srgb, var(--color-signal) 22%, transparent) 58%); color: var(--color-ink); font-weight: 600; padding: 0 1px; }
-.lab { --lab-ease: cubic-bezier(0.23, 1, 0.32, 1); }
+:root { --lab-ease: cubic-bezier(0.23, 1, 0.32, 1); }
 .lab-plate { clip-path: inset(0 0 100% 0); animation: lab-reveal 900ms var(--lab-ease) 80ms forwards; }
 @keyframes lab-reveal { to { clip-path: inset(0 0 0 0); } }
 .lab-corner { position: absolute; width: 14px; height: 14px; border-color: #fff; border-style: solid; border-width: 0; opacity: 0.9; }
