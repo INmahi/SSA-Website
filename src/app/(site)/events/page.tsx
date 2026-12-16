@@ -59,7 +59,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
                     // Sides alternate across the whole list, so two events in a row never share a side.
                     const left = sideOf.get(e.id) ?? true;
                     return (
-                      <li key={e.id} className={`relative [--cw:62%] md:[--cw:45%] ${i > 0 ? "mt-6 md:-mt-6" : ""}`}>
+                      <li key={e.id} className={`relative [--cw:62%] md:[--cw:45%] ${i > 0 ? "mt-12 md:-mt-6" : ""}`}>
                         {/* Dot on the curve at the card's inner edge, a short tick to the card, and the date on the open side. */}
                         <span
                           data-node

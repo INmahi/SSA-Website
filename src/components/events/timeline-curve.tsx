@@ -31,21 +31,33 @@ export function TimelineCurve({ children, className = "" }: { children: React.Re
       const r = { width: el.offsetWidth, height: el.offsetHeight };
       const nodes = [...el.querySelectorAll<HTMLElement>("[data-node]")].filter((n) => n.offsetParent !== null);
       if (nodes.length === 0) return setGeo(null);
-      // On phones, between two events the line swings wide into the open space beside the
-      // first card, over towards the side the next card sits on, so the cards can stay wide.
+      // On phones the cards are wide, so the line must never cross one. After each dot it
+      // swings out into the open side beside that card, runs down it, and crosses over only
+      // in the gap below the card, arriving straight above the next dot.
       // On wider screens the cards sit side by side, so the line just weaves between them.
-      const amp = window.innerWidth < 768 ? r.width * 0.3 : 0;
+      const phone = window.innerWidth < 768;
       const pts: (readonly [number, number])[] = [];
-      nodes.forEach((n, i) => {
+      for (const n of nodes) {
         const p = pos(n);
-        const prev = nodes[i - 1];
-        if (amp && prev?.dataset.side && n.dataset.side) {
-          const q = pos(prev);
-          const dir = n.dataset.side === "left" ? -1 : 1;
-          pts.push([r.width / 2 + dir * amp, (q[1] + p[1]) / 2]);
+        const side = n.dataset.side;
+        const li = n.parentElement;
+        if (!phone || !side || !li) {
+          pts.push(p);
+          continue;
         }
+        let top = 0;
+        let cur: HTMLElement | null = li;
+        while (cur && cur !== el) {
+          top += cur.offsetTop;
+          cur = cur.offsetParent as HTMLElement | null;
+        }
+        const bottom = top + li.offsetHeight;
+        const free = side === "left" ? (p[0] + r.width) / 2 : p[0] / 2;
+        if (pts.length) pts.push([p[0], top]);
         pts.push(p);
-      });
+        pts.push([free, (p[1] + bottom) / 2]);
+        pts.push([free, bottom]);
+      }
       const first = pts[0];
       const last = pts[pts.length - 1];
       const all = [[first[0], 0] as const, ...pts, [last[0], r.height] as const];
