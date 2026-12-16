@@ -57,6 +57,12 @@ export const HOME_DEFAULTS = {
       { label: "For SUST students", title: "Follow recruitment news", href: "https://www.facebook.com/SUSTScienceArena" },
     ],
   },
+  contact: {
+    title: "Meet us, or write to us",
+    text: "See the people behind SSA, or send us a message about events, school visits or partnerships.",
+    teamCta: "View our team",
+    contactCta: "Contact us",
+  },
 };
 
 export type HomeContent = typeof HOME_DEFAULTS;

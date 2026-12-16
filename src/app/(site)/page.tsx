@@ -247,6 +247,27 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* Team + contact strip */}
+      <section aria-label={C.contact.title} className="relative z-10 border-t border-line bg-paper-2/60">
+        <div className="mx-auto grid max-w-[1440px] gap-6 px-5 py-8 md:grid-cols-[1fr_auto] md:items-center md:px-10 md:py-10" data-reveal>
+          <div>
+            <h2 className="headline text-2xl md:text-3xl">{C.contact.title}</h2>
+            <p className="mt-1.5 max-w-xl text-[15px] text-ink-2">{C.contact.text}</p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <PendingLink href="/team" className={buttonClass("ink", "h-11 px-5 text-[14px]")}>
+              {C.contact.teamCta} <span aria-hidden>→</span>
+            </PendingLink>
+            <PendingLink href="/contact" className={buttonClass("primary", "h-11 px-5 text-[14px]")}>
+              {C.contact.contactCta} <span aria-hidden>→</span>
+            </PendingLink>
+            <a href="https://www.facebook.com/SUSTScienceArena" target="_blank" rel="noopener noreferrer" className={buttonClass("ghost", "h-11 px-5 text-[14px]")}>
+              Facebook <span aria-hidden>↗</span>
+            </a>
+          </div>
+        </div>
+      </section>
     </main>
   );
 }

@@ -1,49 +1,44 @@
 import Link from "next/link";
-import { MagazineMark, SiteWordmark } from "@/components/brand/marks";
+import { SiteWordmark } from "@/components/brand/marks";
+
+const COLS: { title: string; links: [string, string][] }[] = [
+  { title: "Club", links: [["Events", "/events"], ["Team", "/team"], ["Contact", "/contact"]] },
+  { title: "Magazine", links: [["Latest", "/magazine"], ["Write", "/magazine/write"], ["Sign up", "/auth/signup"]] },
+  { title: "Follow", links: [["Facebook ↗", "https://www.facebook.com/SUSTScienceArena"]] },
+];
 
 export function SiteFooter() {
   return (
     <footer className="relative z-10 border-t border-ink bg-paper">
-      <div className="mx-auto grid max-w-[1440px] gap-10 px-5 py-14 md:grid-cols-12 md:px-10">
-        <div className="md:col-span-5">
+      <div className="mx-auto grid max-w-[1440px] gap-6 px-5 py-8 md:grid-cols-[1.2fr_2fr] md:gap-10 md:px-10 md:py-10">
+        <div>
           <SiteWordmark compact />
-          <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-ink-2">
-            SUST Science Arena is a student science club at Shahjalal University of Science and Technology, Sylhet.
-          </p>
+          <p className="mt-2 max-w-xs text-[13px] leading-snug text-mute">Student science club of Shahjalal University of Science and Technology, Sylhet.</p>
         </div>
-        <div className="md:col-span-2">
-          <p className="eyebrow mb-3">Club</p>
-          <ul className="space-y-2 text-[14px]">
-            <li><Link className="hover:text-signal" href="/events">Events</Link></li>
-            <li><Link className="hover:text-signal" href="/team">Team</Link></li>
-            <li><Link className="hover:text-signal" href="/contact">Contact</Link></li>
-          </ul>
-        </div>
-        <div className="md:col-span-2">
-          <p className="eyebrow mb-3">Magazine</p>
-          <ul className="space-y-2 text-[14px]">
-            <li><Link className="hover:text-signal" href="/magazine">Latest</Link></li>
-            <li><Link className="hover:text-signal" href="/magazine/write">Write for us</Link></li>
-            <li><Link className="hover:text-signal" href="/auth/signup">Create account</Link></li>
-          </ul>
-        </div>
-        <div className="md:col-span-3">
-          <p className="eyebrow mb-3">Elsewhere</p>
-          <ul className="space-y-2 text-[14px]">
-            <li>
-              <a className="hover:text-signal" href="https://www.facebook.com/SUSTScienceArena" target="_blank" rel="noopener noreferrer">
-                Facebook ↗
-              </a>
-            </li>
-          </ul>
-          <Link href="/magazine" className="mt-6 inline-block">
-            <MagazineMark size="sm" />
-          </Link>
+        <div className="grid grid-cols-3 gap-4">
+          {COLS.map((c) => (
+            <div key={c.title}>
+              <p className="eyebrow mb-2">{c.title}</p>
+              <ul className="space-y-1.5 text-[13.5px]">
+                {c.links.map(([label, href]) =>
+                  href.startsWith("http") ? (
+                    <li key={href}>
+                      <a className="hover:text-signal" href={href} target="_blank" rel="noopener noreferrer">{label}</a>
+                    </li>
+                  ) : (
+                    <li key={href}>
+                      <Link className="hover:text-signal" href={href}>{label}</Link>
+                    </li>
+                  ),
+                )}
+              </ul>
+            </div>
+          ))}
         </div>
       </div>
-      <div className="mx-auto flex max-w-[1440px] flex-wrap justify-between gap-3 border-t border-line px-5 py-5 md:px-10">
-        <p className="eyebrow">© {new Date().getFullYear()} SUST Science Arena</p>
-        <p className="eyebrow">Sylhet 3114, Bangladesh</p>
+      <div className="mx-auto flex max-w-[1440px] flex-wrap justify-between gap-2 border-t border-line px-5 py-3 md:px-10">
+        <p className="text-[12px] text-mute">© {new Date().getFullYear()} SUST Science Arena</p>
+        <p className="text-[12px] text-mute">Sylhet 3114, Bangladesh</p>
       </div>
     </footer>
   );
