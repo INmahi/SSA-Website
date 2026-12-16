@@ -497,14 +497,6 @@ body {
 /* ---------- Event registration page ---------- */
 .reg-page { clip-path: inset(0); min-height: 100svh; }
 .reg-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: var(--color-paper); }
-.reg-grid {
-  position: absolute; inset: 0;
-  background-image:
-    linear-gradient(to right, color-mix(in srgb, var(--color-signal) 9%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in srgb, var(--color-signal) 9%, transparent) 1px, transparent 1px);
-  background-size: 28px 28px;
-  mask-image: radial-gradient(ellipse 80% 70% at 50% 35%, #000 30%, transparent 80%);
-}
 .reg-glow {
   position: absolute; inset: 0;
   background:
@@ -512,6 +504,36 @@ body {
     radial-gradient(30rem 24rem at 5% 90%, color-mix(in srgb, var(--color-signal) 10%, transparent), transparent 70%);
 }
 /* ---------- Registration: lab entry ---------- */
+.reg-orbit-bg { animation: reg-drift 120s linear infinite; transform-origin: 70% 40%; }
+@keyframes reg-drift { to { transform: rotate(360deg); } }
+.spec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; list-style: none; padding: 0; margin-left: 0; }
+.spec-tile {
+  display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.85rem 0.9rem;
+  background: color-mix(in srgb, var(--color-card) 80%, transparent); border: 1px solid var(--color-line);
+  box-shadow: 0 1px 0 rgba(18,18,16,0.03);
+  opacity: 0; transform: translateY(8px); animation: lab-in 420ms cubic-bezier(0.23,1,0.32,1) forwards; animation-delay: calc(260ms + var(--i, 0) * 50ms);
+}
+.spec-icon { flex: none; display: grid; place-items: center; width: 32px; height: 32px; background: color-mix(in srgb, var(--color-signal) 10%, transparent); color: var(--color-signal); }
+.spec-icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.slip {
+  position: relative; overflow: hidden; padding: 1.1rem 1.2rem 1.25rem; color: #fff;
+  background: linear-gradient(135deg, var(--color-cobalt), var(--color-signal-deep));
+  animation: lab-in 460ms cubic-bezier(0.23,1,0.32,1) 420ms both;
+}
+.slip::before { /* perforated ticket edge */
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px;
+  background: radial-gradient(circle at 5px -1px, var(--color-paper) 3.5px, transparent 4px) 0 0 / 12px 6px repeat-x;
+}
+.slip::after { content: ""; position: absolute; right: -40px; bottom: -60px; width: 180px; height: 180px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.14); box-shadow: 0 0 0 22px rgba(255,255,255,0.04), 0 0 0 44px rgba(255,255,255,0.03); }
+.slip-dot { width: 8px; height: 8px; border-radius: 50%; background: #e2136e; box-shadow: 0 0 0 3px rgba(226,19,110,0.25); }
+.slip-fee { display: block; font-family: var(--font-mono); font-size: 1.9rem; line-height: 1.1; letter-spacing: -0.02em; font-weight: 600; }
+.slip-copy { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 0.6rem; margin-top: 2px; color: #fff; transition: transform 160ms cubic-bezier(0.23,1,0.32,1); }
+.slip-copy:active { transform: scale(0.97); }
+.slip-num { font-family: var(--font-mono); font-size: 1.35rem; letter-spacing: 0.04em; font-weight: 600; }
+.slip-copy-tag { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; padding: 3px 7px; border: 1px solid rgba(255,255,255,0.4); transition: background-color 180ms ease, color 180ms ease; }
+.slip-copy-tag[data-copied] { background: #fff; color: var(--color-cobalt); }
+@media (hover: hover) and (pointer: fine) { .slip-copy:hover .slip-copy-tag { background: rgba(255,255,255,0.15); } }
+.lab-mark { background: linear-gradient(transparent 58%, color-mix(in srgb, var(--color-signal) 22%, transparent) 58%); color: var(--color-ink); font-weight: 600; padding: 0 1px; }
 .lab { --lab-ease: cubic-bezier(0.23, 1, 0.32, 1); }
 .lab-plate { clip-path: inset(0 0 100% 0); animation: lab-reveal 900ms var(--lab-ease) 80ms forwards; }
 @keyframes lab-reveal { to { clip-path: inset(0 0 0 0); } }
@@ -608,7 +630,8 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .lab-plate { animation: none; clip-path: none; }
   .lab-row-in, .lab-receipt { animation: lab-fade 200ms ease forwards; transform: none; }
-  .lab-pulse::after { animation: none; }
+  .lab-pulse::after, .reg-orbit-bg { animation: none; }
+  .spec-tile, .slip { animation: lab-fade 200ms ease forwards; transform: none; }
   .lab-check circle, .lab-check path { animation: none; stroke-dashoffset: 0; }
 }
 @keyframes lab-fade { from { opacity: 0; } to { opacity: 1; } }
