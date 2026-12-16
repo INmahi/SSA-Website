@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from "react";
 export function TimelineCurve({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   const box = useRef<HTMLDivElement>(null);
   const line = useRef<SVGPathElement>(null);
+  const hole = useRef<HTMLDivElement>(null);
   const [geo, setGeo] = useState<{ w: number; h: number; d: string } | null>(null);
 
   useEffect(() => {
@@ -64,6 +65,13 @@ export function TimelineCurve({ children, className = "" }: { children: React.Re
       const r = el.getBoundingClientRect();
       const seen = Math.min(1, Math.max(0, (window.innerHeight * 0.8 - r.top) / r.height));
       p.style.strokeDashoffset = `${len * (1 - seen)}`;
+      // The black hole rides the leading tip of the line.
+      const h = hole.current;
+      if (h) {
+        const tip = p.getPointAtLength(len * seen);
+        h.style.transform = `translate(${tip.x}px, ${tip.y}px)`;
+        h.style.opacity = seen > 0.002 && seen < 0.998 ? "1" : "0";
+      }
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);
@@ -83,6 +91,12 @@ export function TimelineCurve({ children, className = "" }: { children: React.Re
           <path d={geo.d} fill="none" stroke="currentColor" strokeWidth={6} className="text-ink/5" />
           <path ref={line} d={geo.d} fill="none" stroke="currentColor" strokeWidth={2} className="text-signal" strokeLinecap="round" />
         </svg>
+      )}
+      {geo && (
+        <div ref={hole} aria-hidden className="black-hole">
+          <span className="black-hole-disk" />
+          <span className="black-hole-core" />
+        </div>
       )}
       {children}
     </div>
@@ -136,12 +150,12 @@ function phonePath(el: HTMLElement, nodes: HTMLElement[], pos: (n: HTMLElement) 
     if (side && li) {
       const bottom = top(li) + li.offsetHeight;
       const free = side === "left" ? (p[0] + r.width) / 2 : p[0] / 2;
-      add([free, Math.min(p[1] + 70, bottom - 10)]); // slope out beside the card
+      add([free, Math.min(p[1] + 120, bottom - 10)]); // slope out beside the card
       add([free, bottom + 22]); // down to the gap below it
     }
   }
   add([pts[pts.length - 1][0], r.height]);
-  return roundedPolyline(pts, 30);
+  return roundedPolyline(pts, 140);
 }
 
 function roundedPolyline(pts: Pt[], radius: number) {
@@ -155,7 +169,10 @@ function roundedPolyline(pts: Pt[], radius: number) {
     const rr = Math.min(radius, la / 2, lb / 2);
     const p1 = [vx + ((ax - vx) / la) * rr, vy + ((ay - vy) / la) * rr];
     const p2 = [vx + ((bx - vx) / lb) * rr, vy + ((by - vy) / lb) * rr];
-    d += ` L${p1[0].toFixed(1)},${p1[1].toFixed(1)} Q${vx.toFixed(1)},${vy.toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+    // A cubic with handles pulled most of the way to the corner gives a soft, even bend.
+    const c1 = [p1[0] + (vx - p1[0]) * 0.75, p1[1] + (vy - p1[1]) * 0.75];
+    const c2 = [p2[0] + (vx - p2[0]) * 0.75, p2[1] + (vy - p2[1]) * 0.75];
+    d += ` L${p1[0].toFixed(1)},${p1[1].toFixed(1)} C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
   }
   const end = pts[pts.length - 1];
   return d + ` L${end[0].toFixed(1)},${end[1].toFixed(1)}`;

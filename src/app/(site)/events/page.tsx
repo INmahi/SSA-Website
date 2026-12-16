@@ -64,19 +64,19 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
                         <span
                           data-node
                           data-side={left ? "left" : "right"}
-                          className={`absolute top-[40px] z-10 -ml-[7px] -mt-[7px] h-3.5 w-3.5 rounded-full border-2 border-signal bg-paper md:top-[50px] ${
+                          className={`absolute top-[72px] z-10 -ml-[7px] -mt-[7px] h-3.5 w-3.5 rounded-full border-2 border-signal bg-paper md:top-[50px] ${
                             left ? "left-[calc(var(--cw)+16px)]" : "left-[calc(100%-var(--cw)-16px)]"
                           }`}
                         />
                         <span
                           aria-hidden
-                          className={`absolute top-[40px] h-px w-[16px] bg-signal/50 md:top-[50px] ${
+                          className={`absolute top-[72px] h-px w-[16px] bg-signal/50 md:top-[50px] ${
                             left ? "left-[var(--cw)]" : "left-[calc(100%-var(--cw)-16px)]"
                           }`}
                         />
                         <time
                           dateTime={e.starts_at ?? undefined}
-                          className={`absolute top-[40px] max-w-[calc(100%-var(--cw)-36px)] -translate-y-1/2 font-mono text-[11px] uppercase leading-tight tracking-[0.06em] text-signal md:top-[50px] md:text-[12px] ${
+                          className={`absolute top-[72px] max-w-[calc(100%-var(--cw)-36px)] -translate-y-1/2 font-mono text-[11px] uppercase leading-tight tracking-[0.06em] text-signal md:top-[50px] md:text-[12px] ${
                             left ? "left-[calc(var(--cw)+32px)] text-left" : "right-[calc(var(--cw)+32px)] text-right"
                           }`}
                         >
