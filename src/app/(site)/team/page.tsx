@@ -54,9 +54,9 @@ export default async function TeamPage() {
         title="21st Executive Committee"
         intro="The students who run SUST Science Arena this year."
       />
-      <div className="mx-auto mt-12 max-w-[1440px] px-5 md:px-10">
+      <div className="mx-auto mt-2 max-w-[1440px] px-5 md:mt-4 md:px-10">
         {team.length === 0 ? (
-          <div className="border-t border-ink pt-6">
+          <div className="pt-6">
             <p className="headline max-w-2xl text-2xl">The roster for the current committee is being updated.</p>
             <p className="mt-3 text-ink-2">
               Meanwhile, follow{" "}
@@ -81,7 +81,7 @@ export default async function TeamPage() {
 
 function Wing({ title, list, showRole }: { title: string; list: TeamMember[]; showRole: boolean }) {
   return (
-    <section className="grid gap-4 border-t border-line py-7 first:border-ink md:grid-cols-12 md:gap-6 md:py-9" data-reveal>
+    <section className="grid gap-4 border-t border-line py-7 first:border-t-0 md:grid-cols-12 md:gap-6 md:py-9" data-reveal>
       <h2 className="headline text-xl md:col-span-3 md:text-2xl">{title}</h2>
       <ul className="grid grid-cols-3 gap-x-3 gap-y-6 sm:grid-cols-4 md:col-span-9 lg:grid-cols-6">
         {list.map((m, i) => (

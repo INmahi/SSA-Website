@@ -8,9 +8,9 @@ export default function ContactPage() {
   return (
     <main className="pb-24">
       <PageHead n="03" kicker="Contact" title="Say hello." intro="Invite us to your school, propose a talk, partner on a festival, or ask about the magazine." />
-      <div className="mx-auto mt-16 grid max-w-[1440px] gap-12 px-5 md:grid-cols-12 md:px-10">
+      <div className="mx-auto mt-8 grid max-w-[1440px] gap-12 md:mt-12 px-5 md:grid-cols-12 md:px-10">
         <aside className="space-y-8 md:col-span-3">
-          <div className="border-t border-ink pt-3">
+          <div>
             <p className="eyebrow">Address</p>
             <p className="mt-2 text-[15px] leading-relaxed">
               SUST Science Arena

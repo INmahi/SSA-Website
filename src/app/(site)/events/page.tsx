@@ -28,7 +28,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
     <main className="pb-24">
       <PageHead n="01" kicker="Events" title="Events." intro={<>Everything we have run, newest first. {all.length} events on record.</>} />
 
-      <nav aria-label="Filter events" className="mx-auto mt-12 flex max-w-[1440px] flex-wrap gap-2 px-5 md:px-10">
+      <nav aria-label="Filter events" className="mx-auto mt-8 flex max-w-[1440px] flex-wrap gap-2 px-5 md:px-10">
         <FilterChip href="/events" active={!type}>All</FilterChip>
         {cats.map((c) => (
           <FilterChip key={c} href={`/events?type=${c}`} active={type === c}>

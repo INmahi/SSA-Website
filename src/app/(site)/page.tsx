@@ -101,7 +101,7 @@ export default async function HomePage() {
       {/* What we do */}
       <section data-deck aria-labelledby="what-title" className="deck-section">
         <Backdrop plate="stars" />
-        <div className="relative z-10 mx-auto max-w-[1440px] px-5 py-16 md:py-24 md:px-10">
+        <div className="relative z-10 mx-auto max-w-[1440px] px-5 py-12 md:py-24 md:px-10">
           <SectionTitle id="what-title" title={C.about.title} intro={C.about.intro} />
           <ExpandingCards items={C.about.items} />
           <dl className="mt-10 grid grid-cols-2 gap-6 md:grid-cols-4" data-reveal>
@@ -123,14 +123,14 @@ export default async function HomePage() {
       {/* Events */}
       <section data-deck aria-labelledby="events-title" className="deck-section">
         <Backdrop plate="contour" />
-        <div className="relative z-10 mx-auto max-w-[1440px] px-5 py-16 md:py-24 md:px-10">
+        <div className="relative z-10 mx-auto max-w-[1440px] px-5 py-12 md:py-24 md:px-10">
           <SectionTitle
             id="events-title"
             title={C.events.title}
             intro={C.events.intro}
             action={
               <PendingLink href="/events" className={buttonClass("ink", "h-12")}>
-                All {events.length} events →
+                {events.length ? `All ${events.length} events` : "All events"} →
               </PendingLink>
             }
           />
@@ -182,7 +182,7 @@ export default async function HomePage() {
       {/* Magazine */}
       <section data-deck aria-labelledby="mag-title" className="deck-section">
         <Backdrop plate="spectrum" />
-        <div className="relative z-10 mx-auto max-w-[1440px] px-5 py-16 md:py-24 md:px-10">
+        <div className="relative z-10 mx-auto max-w-[1440px] px-5 py-12 md:py-24 md:px-10">
           <SectionTitle
             id="mag-title"
             title={C.magazine.title}
@@ -222,7 +222,7 @@ export default async function HomePage() {
       {/* Get involved */}
       <section data-deck aria-labelledby="join-title" className="deck-section flex flex-col">
         <Backdrop plate="orbit" />
-        <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-center px-5 py-16 md:py-24 md:px-10">
+        <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-center px-5 py-12 md:py-24 md:px-10">
           <SectionTitle id="join-title" title={C.join.title} />
           <div className="mt-10 grid gap-px bg-line md:grid-cols-3">
             {C.join.cards.map((c, i) => {
