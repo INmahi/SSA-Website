@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { LoginForm } from "@/components/magazine/auth-forms";
+import { CodeLogin } from "@/components/auth/code-login";
 import { PlateLayer } from "@/components/home/science-plates";
 
 export const metadata: Metadata = { title: "Sign in" };
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
-  const { next } = await searchParams;
+export default async function Page({ searchParams }: { searchParams: Promise<{ next?: string; mode?: string }> }) {
+  const { next, mode } = await searchParams;
   return (
     <main className="mx-auto grid min-h-[calc(100svh-var(--header-h))] max-w-[1440px] md:grid-cols-2">
       <div className="relative hidden overflow-hidden bg-ink text-paper md:block">
@@ -22,6 +23,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ n
           <div className="mt-10">
             <LoginForm next={next} />
           </div>
+          <div className="my-6 flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.16em] text-mute">
+            <span className="h-px flex-1 bg-line" /> or <span className="h-px flex-1 bg-line" />
+          </div>
+          <CodeLogin next={next || "/dashboard"} open={mode === "code"} />
         </div>
       </div>
     </main>

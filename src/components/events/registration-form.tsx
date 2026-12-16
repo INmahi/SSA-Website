@@ -181,6 +181,13 @@ function Receipt({ name, email, txid }: { name: string; email: string; txid: str
       <p className="mt-3 max-w-[46ch] text-[15.5px] leading-relaxed text-ink-2">
         {txid ? "We'll match your bKash transaction ID and confirm your seat. Keep the TrxID until the event." : "Your registration is saved. See you at the event!"}
       </p>
+      <p className="mt-3 max-w-[52ch] text-[14px] text-mute">
+        Once you&apos;re confirmed, sign in at{" "}
+        <a href="/auth/login?next=/dashboard&mode=code" className="font-semibold text-ink underline underline-offset-4 hover:text-signal">
+          your dashboard
+        </a>{" "}
+        with a code sent to this email. Team events are set up there.
+      </p>
       <dl className="mt-8 border-t border-line font-mono text-[13px]">
         <div className="flex justify-between gap-4 border-b border-line py-3">
           <dt className="uppercase tracking-[0.12em] text-mute">Name</dt>

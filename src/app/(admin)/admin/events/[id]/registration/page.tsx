@@ -13,7 +13,7 @@ export default async function RegistrationAdmin({ params }: { params: Promise<{ 
   const { supabase, user } = await getViewer();
   const { data: e } = await supabase
     .from("events")
-    .select("id, slug, title, reg_mode, reg_opens_at, reg_closes_at, reg_capacity, reg_intro, reg_fields, reg_payment, reg_banner, cover_url")
+    .select("id, slug, title, reg_mode, reg_opens_at, reg_closes_at, reg_capacity, reg_intro, reg_fields, reg_payment, reg_banner, cover_url, team_mode, team_min, team_max, guest_access_days")
     .eq("id", id)
     .maybeSingle();
   if (!e) notFound();
@@ -44,6 +44,10 @@ export default async function RegistrationAdmin({ params }: { params: Promise<{ 
           reg_fields: fields,
           reg_payment: !!e.reg_payment,
           reg_banner: e.reg_banner,
+          team_mode: !!e.team_mode,
+          team_min: e.team_min ?? 2,
+          team_max: e.team_max ?? 4,
+          guest_access_days: e.guest_access_days ?? 7,
         }}
       />
       <RegistrationTable eventId={e.id} fields={fields} payment={!!e.reg_payment} rows={(rows ?? []) as RegRow[]} />

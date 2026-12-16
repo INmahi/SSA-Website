@@ -79,6 +79,7 @@ export function UserMenu() {
             <span className="eyebrow">{me.role}</span>
           </p>
           <MenuLink href="/magazine/write" onClick={() => setOpen(false)}>New article</MenuLink>
+          <MenuLink href="/dashboard" onClick={() => setOpen(false)}>My events</MenuLink>
           <MenuLink href="/magazine/me" onClick={() => setOpen(false)}>My articles</MenuLink>
           {reviewer && <MenuLink href="/magazine/review" onClick={() => setOpen(false)}>Review queue</MenuLink>}
           {reviewer && <MenuLink href="/admin" onClick={() => setOpen(false)}>Admin panel</MenuLink>}

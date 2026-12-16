@@ -2,9 +2,23 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer, isReviewer } from "@/lib/data";
+import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase/env";
 import { HAS_OPTIONS, regErrorText, type RegField, type RegMode } from "@/lib/registration";
 
 type Result = { ok: true; id?: string } | { ok: false; error: string };
+
+/** Links a confirmed registration to an account, creating a temporary guest account if needed. */
+async function provision(registrationId: string) {
+  try {
+    await fetch(`${SUPABASE_URL}/functions/v1/provision-participant`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
+      body: JSON.stringify({ registration_id: registrationId }),
+    });
+  } catch {
+    // Not fatal: confirming again, or the next confirm, retries it.
+  }
+}
 
 /** Public: submit a registration. All checks run again in the database function. */
 export async function submitRegistration(input: { eventId: string; name: string; email: string; answers: Record<string, string | string[]>; txid: string; website?: string }): Promise<Result> {
@@ -18,6 +32,7 @@ export async function submitRegistration(input: { eventId: string; name: string;
     p_txid: input.txid,
   });
   if (error) return { ok: false, error: regErrorText(error.message) };
+  await provision(data as string); // free events are confirmed at once
   return { ok: true, id: data as string };
 }
 
@@ -37,6 +52,10 @@ export type RegSettingsInput = {
   reg_fields: RegField[];
   reg_payment: boolean;
   reg_banner: string | null;
+  team_mode: boolean;
+  team_min: number;
+  team_max: number;
+  guest_access_days: number;
 };
 
 export async function saveRegistrationSettings(input: RegSettingsInput): Promise<Result> {
@@ -57,9 +76,16 @@ export async function saveRegistrationSettings(input: RegSettingsInput): Promise
     }
     if (input.reg_opens_at && input.reg_closes_at && Date.parse(input.reg_closes_at) <= Date.parse(input.reg_opens_at))
       return { ok: false, error: "Closing time must be after opening time." };
+    const tMin = Math.max(1, Math.min(20, Math.floor(input.team_min || 1)));
+    const tMax = Math.max(1, Math.min(20, Math.floor(input.team_max || 1)));
+    if (input.team_mode && tMax < tMin) return { ok: false, error: "Largest team can't be smaller than the smallest team." };
     const { data, error } = await supabase
       .from("events")
       .update({
+        team_mode: input.team_mode,
+        team_min: tMin,
+        team_max: tMax,
+        guest_access_days: Math.max(1, Math.min(90, Math.floor(input.guest_access_days || 7))),
         reg_mode: input.reg_mode,
         reg_opens_at: input.reg_opens_at,
         reg_closes_at: input.reg_closes_at,
@@ -89,6 +115,7 @@ export async function setRegistrationStatus(id: string, status: string): Promise
     if (!["pending", "confirmed", "attended", "cancelled"].includes(status)) return { ok: false, error: "Unknown status." };
     const { error } = await supabase.from("event_registrations").update({ status }).eq("id", id);
     if (error) throw new Error(error.message);
+    if (status === "confirmed" || status === "attended") await provision(id);
     return { ok: true };
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : "Something went wrong." };

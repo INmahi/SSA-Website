@@ -21,6 +21,10 @@ type S = {
   reg_fields: RegField[];
   reg_payment: boolean;
   reg_banner: string | null;
+  team_mode: boolean;
+  team_min: number;
+  team_max: number;
+  guest_access_days: number;
 };
 
 const MODES: [RegMode, string, string][] = [
@@ -131,6 +135,34 @@ export function RegistrationBuilder({ eventId, slug, userId, coverUrl, initial }
                 <span className="font-semibold">Ask for a bKash transaction ID</span>
                 <span className="block text-[13px] text-mute">Adds a required “Transaction ID” box. New registrations wait as “Payment to verify” until you confirm them.</span>
               </span>
+            </label>
+          </section>
+
+          <section className="rounded-md border border-line bg-card p-5">
+            <h2 className="text-lg font-semibold">Teams</h2>
+            <label className="mt-3 flex cursor-pointer items-start gap-3">
+              <input type="checkbox" checked={s.team_mode} onChange={(e) => set("team_mode", e.target.checked)} className="mt-1 h-4 w-4 accent-[var(--color-signal)]" />
+              <span>
+                <span className="font-semibold">This event allows teams</span>
+                <span className="block text-[13px] text-mute">Everyone registers on their own. Once you confirm them, they get a dashboard where one person creates a team and shares its 7-character code, and teammates join with it.</span>
+              </span>
+            </label>
+            {s.team_mode && (
+              <div className="mt-4 grid gap-4 sm:grid-cols-3">
+                <label className="block">
+                  <span className="mb-1.5 block text-[13px] font-semibold">Smallest team</span>
+                  <input type="number" min={1} max={20} value={s.team_min} onChange={(e) => set("team_min", Math.max(1, Number(e.target.value) || 1))} className={inputClass} />
+                </label>
+                <label className="block">
+                  <span className="mb-1.5 block text-[13px] font-semibold">Largest team</span>
+                  <input type="number" min={1} max={20} value={s.team_max} onChange={(e) => set("team_max", Math.max(1, Number(e.target.value) || 1))} className={inputClass} />
+                </label>
+              </div>
+            )}
+            <label className="mt-5 block max-w-[260px]">
+              <span className="mb-1.5 block text-[13px] font-semibold">Guest access after the event (days)</span>
+              <input type="number" min={1} max={90} value={s.guest_access_days} onChange={(e) => set("guest_access_days", Math.max(1, Number(e.target.value) || 1))} className={inputClass} />
+              <span className="mt-1.5 block text-[12.5px] text-mute">People without an SSA account get a temporary one when you confirm them. It is deleted this many days after the event ends.</span>
             </label>
           </section>
 
