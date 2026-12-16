@@ -69,7 +69,7 @@ export function HeroWheel({ slides, side = "right" }: { slides: WheelSlide[]; si
       style={
         bottom
           ? { ["--R" as string]: "min(60vw, 30svh)", width: "calc(var(--R) * 2)", height: "var(--R)" }
-          : { ["--R" as string]: "min(50svh, 36vw)", width: "var(--R)", height: "calc(var(--R) * 2)" }
+          : { width: "var(--R)", height: "calc(var(--R) * 2)" }
       }
       onPointerDown={(e) => {
         swipe.current = { x: e.clientX, y: e.clientY };
@@ -137,7 +137,7 @@ export function HeroWheel({ slides, side = "right" }: { slides: WheelSlide[]; si
             >
               <div
                 style={{
-                  width: bottom ? "calc(var(--R) * 0.9)" : "calc(var(--R) * 0.98)",
+                  width: bottom ? "calc(var(--R) * 0.9)" : "calc(var(--R) * 1.06)",
                   transform: `scale(${scale})`,
                   opacity: visible ? (front ? 1 : near ? 0.9 : 0.45) : 0,
                   transition: "transform 1.1s cubic-bezier(0.65, 0, 0.35, 1), opacity .8s",

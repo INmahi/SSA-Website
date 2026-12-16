@@ -65,23 +65,23 @@ export default async function HomePage() {
     <main>
 
       {/* Hero */}
-      <section data-deck aria-labelledby="hero-title" className="deck-section flex min-h-svh flex-col overflow-hidden">
+      <section data-deck aria-labelledby="hero-title" className="deck-section flex min-h-svh flex-col overflow-hidden [--R:min(50svh,30vw)] xl:[--R:min(56svh,38vw)]">
         <div className="absolute inset-0 z-0 opacity-70">
           <FieldLines />
         </div>
         <HeroWheel slides={slides} />
         <div className="pointer-events-none relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-start px-5 pb-0 pt-[calc(var(--header-h)+1.5rem)] md:justify-center md:px-10 md:pb-12 md:pt-[calc(var(--header-h)+2rem)]">
-          <div className="pointer-events-none relative z-10 max-w-3xl max-md:my-auto max-md:py-6 md:max-w-[52%]">
+          <div className="pointer-events-none relative z-10 max-w-3xl max-md:my-auto max-md:py-6 md:max-w-[calc(100%-var(--R)*1.55)]">
             <p className="eyebrow mb-6 !text-ink">
               <span className="mr-2 inline-block h-2 w-2 bg-signal align-middle" /> {C.hero.kicker}
             </p>
-            <h1 id="hero-title" className="display text-[min(12.5vw,8.5svh)] leading-[0.9] md:text-[min(6.6rem,10svh)]">
+            <h1 id="hero-title" className="display text-[min(12.5vw,8.5svh)] leading-[0.9] md:text-[min(6.6rem,10svh,7vw)] xl:text-[min(7.6rem,11.5svh,6.4vw)]">
               {C.hero.titleLines.map((l) => (
                 <span key={l} className="block">{l}</span>
               ))}
               <span className="block text-signal">{C.hero.titleAccent}</span>
             </h1>
-            <p className="mt-5 max-w-xl text-[16px] leading-snug text-ink-2 md:mt-7 md:text-xl">{C.hero.intro}</p>
+            <p className="mt-5 max-w-xl text-[16px] leading-snug text-ink-2 md:mt-7 md:text-xl xl:max-w-2xl xl:text-[22px]">{C.hero.intro}</p>
             <div className="pointer-events-auto mt-6 flex flex-wrap gap-3 md:mt-9">
               <ExploreButton className={buttonClass("ink", "h-12 px-6 text-[15px] md:h-14 md:px-7")}>
                 {C.hero.ctaPrimary} <span aria-hidden>↓</span>
@@ -186,7 +186,7 @@ export default async function HomePage() {
 
       {/* Magazine */}
       <section data-deck aria-labelledby="mag-title" className="deck-section">
-        <Backdrop plate="spectrum" />
+        <Backdrop plate="orbit" />
         <div className="relative z-10 mx-auto max-w-[1440px] px-5 py-12 md:py-24 md:px-10">
           <SectionTitle
             id="mag-title"
@@ -226,7 +226,7 @@ export default async function HomePage() {
 
       {/* Get involved */}
       <section data-deck aria-labelledby="join-title" className="deck-section flex flex-col">
-        <Backdrop plate="orbit" />
+        <Backdrop plate="wave" />
         <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-center px-5 py-12 md:py-24 md:px-10">
           <SectionTitle id="join-title" title={C.join.title} />
           <div className="mt-10 grid gap-px bg-line md:grid-cols-3">
