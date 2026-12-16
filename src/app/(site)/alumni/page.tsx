@@ -20,7 +20,7 @@ export default async function AlumniPage() {
             const lead = groups.find((g) => /^president$/i.test(g.role))?.names[0];
             return (
               <li key={cm.title + i} data-reveal style={{ "--reveal-i": i % 6 } as React.CSSProperties}>
-                <details className="alumni-capsule group overflow-hidden rounded-md border border-ink bg-card transition-colors open:bg-paper">
+                <details className="alumni-capsule group overflow-hidden rounded-md border border-line bg-card transition-colors hover:border-ink/30 open:bg-paper">
                   <summary className="flex cursor-pointer list-none items-center gap-4 px-5 py-4 md:gap-6 md:px-8 md:py-5 [&::-webkit-details-marker]:hidden">
                     <span className="display shrink-0 text-[2rem] leading-none text-signal md:text-[2.6rem]">{cm.title.match(/^\d+/)?.[0] ?? "•"}</span>
                     <span className="min-w-0 flex-1">
@@ -31,7 +31,7 @@ export default async function AlumniPage() {
                     </span>
                     <span
                       aria-hidden
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-ink transition-transform duration-300 group-open:rotate-180 group-open:bg-ink group-open:text-paper"
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line transition-transform duration-300 group-open:rotate-180 group-open:bg-ink group-open:text-paper"
                     >
                       <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3.5 6l4.5 4.5L12.5 6" /></svg>
                     </span>
