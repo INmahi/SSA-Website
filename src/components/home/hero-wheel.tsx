@@ -63,7 +63,7 @@ export function HeroWheel({ slides, side = "right" }: { slides: WheelSlide[]; si
     <div
       className={
         bottom
-          ? "hero-wheel pointer-events-auto relative mx-auto touch-pan-y md:hidden"
+          ? "hero-wheel pointer-events-auto relative left-1/2 -translate-x-1/2 touch-pan-y md:hidden"
           : "hero-wheel pointer-events-auto absolute right-0 top-1/2 hidden -translate-y-1/2 md:block"
       }
       style={
