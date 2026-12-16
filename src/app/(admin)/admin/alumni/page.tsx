@@ -16,7 +16,7 @@ export default async function AlumniAdminPage() {
     <>
       <AdminHead
         title="Alumni"
-        intro="Past executive committees shown on the Alumni page. Add a committee with “+ Add another”, then list its members one per line as Role: Name. Keep the newest at the top."
+        intro="Past executive committees shown on the Alumni page. Add a committee with “+ Add another”, then list its members one per line as Role: Name (DEPT). The department is optional. Keep the newest at the top."
       />
       <ContentEditor contentKey="alumni" initial={JSON.parse(JSON.stringify(value))} defaults={JSON.parse(JSON.stringify(ALUMNI_DEFAULTS))} userId={user!.id} />
     </>

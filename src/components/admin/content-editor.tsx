@@ -46,7 +46,7 @@ const LABELS: Record<string, string> = {
   alumniCta: "Alumni button text",
   committees: "Executive committees (newest first)",
   date: "Date formed",
-  members: "Members, one per line as Role: Name",
+  members: "Members, one per line as Role: Name (DEPT)",
 };
 
 type Json = string | number | boolean | null | Json[] | { [k: string]: Json };

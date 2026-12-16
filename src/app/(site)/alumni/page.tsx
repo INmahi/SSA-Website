@@ -17,7 +17,7 @@ export default async function AlumniPage() {
           {c.committees.map((cm, i) => {
             const groups = parseMembers(cm.members);
             const count = groups.reduce((n, g) => n + g.names.length, 0);
-            const lead = groups.find((g) => /^president$/i.test(g.role))?.names[0];
+            const lead = groups.find((g) => /^president$/i.test(g.role))?.names[0]?.name;
             return (
               <li key={cm.title + i} data-reveal style={{ "--reveal-i": i % 6 } as React.CSSProperties}>
                 <details className="alumni-capsule group overflow-hidden rounded-md border border-line bg-card transition-colors hover:border-ink/30 open:bg-paper">
@@ -45,7 +45,10 @@ export default async function AlumniPage() {
                           <div key={g.role + k} className="min-w-0">
                             <dt className="text-[12px] font-semibold uppercase tracking-[0.06em] text-signal">{g.role}</dt>
                             {g.names.map((n) => (
-                              <dd key={n} className="mt-0.5 text-[15px] leading-snug">{n}</dd>
+                              <dd key={n.name} className="mt-0.5 text-[15px] leading-snug">
+                                {n.name}
+                                {n.dept && <span className="ml-1.5 text-[12.5px] text-mute">{n.dept}</span>}
+                              </dd>
                             ))}
                           </div>
                         ))}
