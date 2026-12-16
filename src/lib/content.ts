@@ -63,6 +63,14 @@ export const HOME_DEFAULTS = {
     teamCta: "View our team",
     contactCta: "Contact us",
   },
+  people: {
+    teamTitle: "Meet the team",
+    teamText: "The 21st Executive Committee and the wings that run SSA this year.",
+    teamCta: "See the team",
+    alumniTitle: "Our alumni",
+    alumniText: "Previous executive committees who built SUST Science Arena.",
+    alumniCta: "See the alumni",
+  },
 };
 
 export type HomeContent = typeof HOME_DEFAULTS;

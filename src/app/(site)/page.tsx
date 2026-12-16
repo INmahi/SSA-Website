@@ -273,6 +273,31 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* Team + alumni cards */}
+      <section aria-label="Team and alumni" className="relative z-10 bg-paper">
+        <div className="mx-auto grid max-w-[1440px] gap-4 px-5 py-8 sm:grid-cols-2 md:gap-6 md:px-10 md:py-10">
+          {[
+            { href: "/team", title: C.people.teamTitle, text: C.people.teamText, cta: C.people.teamCta, side: "left" },
+            { href: "/alumni", title: C.people.alumniTitle, text: C.people.alumniText, cta: C.people.alumniCta, side: "right" },
+          ].map((c) => (
+            <PendingLink
+              key={c.href}
+              href={c.href}
+              data-reveal={c.side}
+              className="group flex flex-col justify-between gap-5 rounded-md border border-line bg-card p-5 transition-colors hover:border-ink/30 md:p-7"
+            >
+              <div>
+                <h2 className="headline text-xl md:text-2xl">{c.title}</h2>
+                <p className="mt-1.5 text-[14.5px] leading-snug text-ink-2">{c.text}</p>
+              </div>
+              <span className="text-[14px] font-semibold text-signal">
+                {c.cta} <span aria-hidden className="inline-block transition-transform group-hover:translate-x-1">→</span>
+              </span>
+            </PendingLink>
+          ))}
+        </div>
+      </section>
     </main>
   );
 }
