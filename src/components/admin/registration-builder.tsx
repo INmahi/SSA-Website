@@ -25,6 +25,7 @@ type S = {
   team_min: number;
   team_max: number;
   guest_access_days: number;
+  guest_delete_at: string | null;
 };
 
 const MODES: [RegMode, string, string][] = [
@@ -33,7 +34,7 @@ const MODES: [RegMode, string, string][] = [
   ["anyone", "Anyone", "No account needed; they enter name and email."],
 ];
 
-export function RegistrationBuilder({ eventId, slug, userId, coverUrl, initial }: { eventId: string; slug: string; userId: string; coverUrl: string | null; initial: S }) {
+export function RegistrationBuilder({ eventId, slug, userId, coverUrl, eventEnd, initial }: { eventId: string; slug: string; userId: string; coverUrl: string | null; eventEnd: string | null; initial: S }) {
   const router = useRouter();
   const [s, setS] = useState<S>(initial);
   const [dirty, setDirty] = useState(false);
@@ -159,11 +160,21 @@ export function RegistrationBuilder({ eventId, slug, userId, coverUrl, initial }
                 </label>
               </div>
             )}
-            <label className="mt-5 block max-w-[260px]">
-              <span className="mb-1.5 block text-[13px] font-semibold">Guest access after the event (days)</span>
-              <input type="number" min={1} max={90} value={s.guest_access_days} onChange={(e) => set("guest_access_days", Math.max(1, Number(e.target.value) || 1))} className={inputClass} />
-              <span className="mt-1.5 block text-[12.5px] text-mute">People without an SSA account get a temporary one when you confirm them. It is deleted this many days after the event ends.</span>
-            </label>
+            <div className="mt-6 border-t border-line pt-5">
+              <h3 className="font-semibold">Temporary (guest) accounts</h3>
+              <p className="mt-1 text-[13px] text-mute">People without an SSA account get a temporary one when you confirm them. You decide when they are deleted. They are never deleted before the event is over, even if a date below is earlier.</p>
+              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                <label className="block">
+                  <span className="mb-1.5 block text-[13px] font-semibold">Delete on this date (optional)</span>
+                  <input type="datetime-local" value={toLocal(s.guest_delete_at)} onChange={(e) => set("guest_delete_at", fromLocal(e.target.value))} className={inputClass} />
+                </label>
+                <label className={`block ${s.guest_delete_at ? "opacity-50" : ""}`}>
+                  <span className="mb-1.5 block text-[13px] font-semibold">Otherwise, days after the event</span>
+                  <input type="number" min={1} max={365} disabled={!!s.guest_delete_at} value={s.guest_access_days} onChange={(e) => set("guest_access_days", Math.max(1, Number(e.target.value) || 1))} className={inputClass} />
+                </label>
+              </div>
+              <p className="mt-3 rounded-md bg-paper-2 px-3.5 py-2.5 text-[13.5px]">{guestDeleteText(s, eventEnd)}</p>
+            </div>
           </section>
 
           <section className="rounded-md border border-line bg-card p-5">
@@ -221,4 +232,13 @@ function L({ label, children }: { label: string; children: React.ReactNode }) {
       {children}
     </label>
   );
+}
+
+function guestDeleteText(s: { guest_delete_at: string | null; guest_access_days: number }, eventEnd: string | null) {
+  const fmt = (d: Date) => d.toLocaleString("en-GB", { timeZone: "Asia/Dhaka", dateStyle: "medium", timeStyle: "short" });
+  if (!eventEnd) return s.guest_delete_at ? `Guest accounts will be deleted after ${fmt(new Date(s.guest_delete_at))}.` : "This event has no date yet, so guest accounts are kept until you set a delete date.";
+  const end = new Date(eventEnd).getTime();
+  const at = s.guest_delete_at ? Math.max(end, new Date(s.guest_delete_at).getTime()) : end + s.guest_access_days * 86400e3;
+  const pushed = s.guest_delete_at && new Date(s.guest_delete_at).getTime() < end;
+  return `Guest accounts will be deleted after ${fmt(new Date(at))} (cleanup runs daily at 9:15 AM).${pushed ? " Your date was before the event ends, so it moves to the end." : ""}`;
 }

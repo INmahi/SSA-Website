@@ -56,6 +56,7 @@ export type RegSettingsInput = {
   team_min: number;
   team_max: number;
   guest_access_days: number;
+  guest_delete_at: string | null;
 };
 
 export async function saveRegistrationSettings(input: RegSettingsInput): Promise<Result> {
@@ -85,7 +86,8 @@ export async function saveRegistrationSettings(input: RegSettingsInput): Promise
         team_mode: input.team_mode,
         team_min: tMin,
         team_max: tMax,
-        guest_access_days: Math.max(1, Math.min(90, Math.floor(input.guest_access_days || 7))),
+        guest_access_days: Math.max(1, Math.min(365, Math.floor(input.guest_access_days || 7))),
+        guest_delete_at: input.guest_delete_at || null,
         reg_mode: input.reg_mode,
         reg_opens_at: input.reg_opens_at,
         reg_closes_at: input.reg_closes_at,

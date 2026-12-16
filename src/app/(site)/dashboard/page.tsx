@@ -9,7 +9,7 @@ import { TeamPanel, type Team } from "@/components/dashboard/team-panel";
 export const metadata: Metadata = { title: "My events" };
 export const dynamic = "force-dynamic";
 
-type Ev = { id: string; title: string; slug: string; starts_at: string | null; ends_at: string | null; location: string | null; team_mode: boolean; team_min: number; team_max: number };
+type Ev = { id: string; title: string; slug: string; starts_at: string | null; ends_at: string | null; location: string | null; team_mode: boolean; team_min: number; team_max: number; guest_access_days: number; guest_delete_at: string | null };
 type Reg = { id: string; status: string; created_at: string; events: Ev | null };
 
 const STATUS: Record<string, [string, string]> = {
@@ -26,10 +26,26 @@ export default async function Dashboard() {
 
   const { data } = await supabase
     .from("event_registrations")
-    .select("id, status, created_at, events(id, title, slug, starts_at, ends_at, location, team_mode, team_min, team_max)")
+    .select("id, status, created_at, events(id, title, slug, starts_at, ends_at, location, team_mode, team_min, team_max, guest_access_days, guest_delete_at)")
     .eq("user_id", user.id)
     .order("created_at", { ascending: false });
   const regs = ((data ?? []) as unknown as Reg[]).filter((r) => r.events);
+
+  // Guest accounts go only after every event they joined has passed its delete time (same rule as the nightly cleanup).
+  let guestUntil: number | null = null;
+  let guestUndated = false;
+  for (const r of regs) {
+    const e = r.events!;
+    const endIso = e.ends_at ?? (e.starts_at ? new Date(new Date(e.starts_at).getTime() + 86400e3).toISOString() : null);
+    if (!endIso) {
+      if (!e.guest_delete_at) guestUndated = true;
+      else guestUntil = Math.max(guestUntil ?? 0, new Date(e.guest_delete_at).getTime());
+      continue;
+    }
+    const end = new Date(endIso).getTime();
+    const at = e.guest_delete_at ? Math.max(end, new Date(e.guest_delete_at).getTime()) : end + (e.guest_access_days ?? 7) * 86400e3;
+    guestUntil = Math.max(guestUntil ?? 0, at);
+  }
 
   const teams = new Map<string, Team | null>();
   await Promise.all(
@@ -55,9 +71,16 @@ export default async function Dashboard() {
         <p className="mt-3 text-ink-2">
           Signed in as <strong className="text-ink">{p?.full_name || user.email}</strong> <span className="text-mute">({user.email})</span>
         </p>
-        {p?.is_guest && p.guest_expires_at && (
+        {p?.is_guest && (guestUntil || guestUndated) && (
           <p className="lab-intro mt-6 text-[14.5px] text-ink-2">
-            This is a temporary account for the events below. It stays open until <mark className="lab-mark">{formatDate(p.guest_expires_at)}</mark>, then it is removed. Your certificate will also be emailed to you.
+            {guestUndated ? (
+              <>This is a temporary account for the events below. It stays open until after the event; the organisers will set the date.</>
+            ) : (
+              <>
+                This is a temporary account for the events below. It stays open until <mark className="lab-mark">{formatDate(new Date(guestUntil!).toISOString())}</mark>, then it is removed.
+              </>
+            )}{" "}
+            Your certificate will also be emailed to you.
           </p>
         )}
 
