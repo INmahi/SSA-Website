@@ -2,15 +2,16 @@
 import { useEffect } from "react";
 
 /**
- * Adds .is-in to every [data-reveal] element once it scrolls into view.
+ * Marks every [data-reveal] element with data-in once it scrolls into view.
  * Also watches the DOM, so content that streams in after navigation (pages
  * with a loading state) is picked up too.
  */
 export function RevealObserver() {
   useEffect(() => {
-    const reveal = (el: Element) => el.classList.add("is-in");
+    // A data attribute, not a class: React rewrites className on re-render, which would hide the element again.
+    const reveal = (el: Element) => el.setAttribute("data-in", "");
     if (!("IntersectionObserver" in window)) {
-      const all = () => document.querySelectorAll("[data-reveal]:not(.is-in)").forEach(reveal);
+      const all = () => document.querySelectorAll("[data-reveal]:not([data-in])").forEach(reveal);
       all();
       const mo = new MutationObserver(all);
       mo.observe(document.body, { childList: true, subtree: true });
@@ -29,7 +30,7 @@ export function RevealObserver() {
     );
     const seen = new WeakSet<Element>();
     const scan = () => {
-      document.querySelectorAll("[data-reveal]:not(.is-in)").forEach((el) => {
+      document.querySelectorAll("[data-reveal]:not([data-in])").forEach((el) => {
         if (seen.has(el)) return;
         seen.add(el);
         io.observe(el);
