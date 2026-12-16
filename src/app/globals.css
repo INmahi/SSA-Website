@@ -513,6 +513,7 @@ body {
   box-shadow: 0 1px 0 rgba(18,18,16,0.03);
   opacity: 0; transform: translateY(8px); animation: lab-in 420ms cubic-bezier(0.23,1,0.32,1) forwards; animation-delay: calc(260ms + var(--i, 0) * 50ms);
 }
+.spec-tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .spec-icon { flex: none; display: grid; place-items: center; width: 32px; height: 32px; background: color-mix(in srgb, var(--color-signal) 10%, transparent); color: var(--color-signal); }
 .spec-icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .slip {

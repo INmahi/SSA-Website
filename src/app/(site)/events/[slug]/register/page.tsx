@@ -110,7 +110,7 @@ export default async function RegisterPage({ params }: { params: Promise<{ slug:
     <main className="reg-page relative pb-24">
       <div className="reg-bg" aria-hidden>
         <PlateLayer kind="orbit" color="var(--color-signal)" className="reg-orbit-bg absolute inset-0 opacity-[0.16]" />
-        <PlateLayer kind="stars" color="var(--color-cobalt)" className="absolute inset-0 opacity-[0.10]" />
+        <PlateLayer kind="stars" color="var(--color-cobalt)" className="absolute inset-0 opacity-[0.06]" />
         <div className="reg-glow" />
       </div>
       <div className="relative z-10 mx-auto max-w-[1180px] px-5 pt-[calc(var(--header-h)+2rem)] md:px-8 md:pt-[calc(var(--header-h)+3rem)]">
