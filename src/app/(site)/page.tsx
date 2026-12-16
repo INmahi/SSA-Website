@@ -17,12 +17,10 @@ import { EVENT_CATEGORIES } from "@/lib/types";
 export const revalidate = 300;
 
 
-function Backdrop({ plate, strength = 0.2 }: { plate: PlateKind; strength?: number }) {
+function Backdrop({ plate }: { plate: PlateKind }) {
   return (
     <div className="deck-bg" aria-hidden>
-      <div className="absolute inset-0" style={{ opacity: strength }}>
-        <PlateLayer kind={plate} color="var(--color-ink)" className="absolute inset-0" />
-      </div>
+      <PlateLayer kind={plate} color="var(--color-ink)" className="absolute inset-0 opacity-[0.14]" />
       <div className="deck-fade" />
     </div>
   );
@@ -229,13 +227,13 @@ export default async function HomePage() {
 
       {/* Get involved */}
       <section data-deck aria-labelledby="join-title" className="deck-section flex flex-col">
-        <Backdrop plate="wave" strength={0.34} />
+        <Backdrop plate="wave" />
         <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-center px-5 py-12 md:py-24 md:px-10">
           <SectionTitle id="join-title" title={C.join.title} />
-          <div className="mt-10 grid divide-y divide-line border-y border-line md:grid-cols-3 md:divide-x md:divide-y-0">
+          <div className="mt-10 grid gap-px bg-line md:grid-cols-3">
             {C.join.cards.map((c, i) => {
               const ext = c.href.startsWith("http");
-              const cls = "group block bg-paper/60 p-6 backdrop-blur-[1px] transition-colors hover:bg-ink hover:text-paper md:p-8";
+              const cls = "group block bg-paper p-6 transition-colors hover:bg-ink hover:text-paper md:p-8";
               const inner = (
                 <>
                   <p className="text-[13px] font-medium text-signal">{c.label}</p>
@@ -256,10 +254,8 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Contact, team and alumni strips share one fixed science background. */}
-      <div className="deck-section">
-      <Backdrop plate="contour" strength={0.26} />
-      <section aria-label={C.contact.title} className="relative z-10 border-t border-line bg-paper-2/40">
+      {/* Team + contact strip */}
+      <section aria-label={C.contact.title} className="relative z-10 border-t border-line bg-paper-2/60">
         <div className="mx-auto grid max-w-[1440px] gap-6 px-5 py-8 md:grid-cols-[1fr_auto] md:items-center md:px-10 md:py-10" data-reveal>
           <div>
             <h2 className="headline text-2xl md:text-3xl">{C.contact.title}</h2>
@@ -281,8 +277,8 @@ export default async function HomePage() {
 
       {/* Team + alumni strips */}
       {[
-        { href: "/team", title: C.people.teamTitle, text: C.people.teamText, cta: C.people.teamCta, bg: "bg-transparent" },
-        { href: "/alumni", title: C.people.alumniTitle, text: C.people.alumniText, cta: C.people.alumniCta, bg: "bg-paper-2/40" },
+        { href: "/team", title: C.people.teamTitle, text: C.people.teamText, cta: C.people.teamCta, bg: "bg-paper" },
+        { href: "/alumni", title: C.people.alumniTitle, text: C.people.alumniText, cta: C.people.alumniCta, bg: "bg-paper-2/60" },
       ].map((c) => (
         <section key={c.href} aria-label={c.title} className={`relative z-10 border-t border-line ${c.bg}`}>
           <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 px-5 py-6 md:px-10 md:py-7" data-reveal>
@@ -296,7 +292,6 @@ export default async function HomePage() {
           </div>
         </section>
       ))}
-      </div>
     </main>
   );
 }
