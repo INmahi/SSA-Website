@@ -36,8 +36,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
       email: r.email,
       txid: r.txid ?? "",
       status: REG_STATUS[r.status] ?? r.status,
-      team: (r as { event_teams?: { name: string } | null }).event_teams?.name ?? "",
-      team_code: (r as { event_teams?: { code: string } | null }).event_teams?.code ?? "",
+      team: (r as unknown as { event_teams?: { name: string } | null }).event_teams?.name ?? "",
+      team_code: (r as unknown as { event_teams?: { code: string } | null }).event_teams?.code ?? "",
     };
     for (const f of fields) row[`f_${f.id}`] = answerText((r.answers as Record<string, unknown>)[f.id]);
     ws.addRow(row);
