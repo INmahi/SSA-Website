@@ -1,11 +1,13 @@
 # Event registration: plan
 
-Status: plan only, not built yet. Goal: replace Google Forms with registration on the SSA website, so each event page is the one place to learn about an event and sign up.
+Status: draft plan, still being discussed with Mahi. Nothing is built yet. Goal: replace Google Forms with registration on the SSA website, so each event page is the one place to learn about an event and sign up.
 
 ## What people will see
 
-- Each event page (`/events/[slug]`) gets a **Register** button while registration is open. The homepage and the Events list show the same button on events that are open.
-- The button opens `/events/[slug]/register`, a form built for that event.
+- Registration is **opt-in per event**. Admins switch it on only for new or ongoing events; past events never show a Register button unless an admin turns it on.
+- When it's on, the event page (`/events/[slug]`) shows a **Register** button while registration is open, and the Events list and homepage show the same button on that event.
+- Every form has a **direct link** to share on Facebook, Messenger or posters: `/events/[slug]/register`, for example `sciencearena.org/events/science-olympiad-2027/register` once the domain is live. Admin shows a "Copy link" button and a QR code for it.
+- If someone opens the link before registration opens, after it closes, or for an event without registration, they see a clear message instead of the form.
 - After submitting, the person sees a confirmation page and gets a confirmation email from SSA.
 - Signed-in members can see their registrations under **My registrations** in the account menu.
 
@@ -98,7 +100,7 @@ Right now Supabase sends the account emails from its own shared address with its
 
 Recommended fix:
 
-1. **Get a domain for SSA** (for example `sustsciencearena.org` or a `.com.bd`). This is also the address the website should move to.
+1. **Get a domain for SSA.** Likely `sciencearena.org` (not final, so nothing is configured yet). The website moves to it too; Netlify keeps hosting the site for free.
 2. **Use an email service** to send from that domain. Recommended: **Resend** (free for 3,000 emails a month, 100 a day). Brevo or Amazon SES are fine alternatives.
 3. **Verify the domain** in Resend by adding the DNS records it gives (SPF, DKIM). This stops emails from landing in spam.
 4. **Connect it to Supabase**: Authentication → Emails → SMTP settings, with the sender `SUST Science Arena <no-reply@your-domain>`. From then on, confirmation and password-reset emails come from SSA.
@@ -106,6 +108,12 @@ Recommended fix:
 6. **Registration emails** (confirmation, reminder a day before, updates) are sent by the website through the same Resend account, with matching templates kept in the repo.
 
 Until there's a domain, emails can only come from Supabase's sender or a personal Gmail, and neither looks professional. Getting the domain is the first step.
+
+What the domain does and doesn't need:
+
+- **No email hosting or mailbox is needed** to *send* (no Google Workspace etc.). A sending service like Resend sends as `no-reply@sciencearena.org` once the domain's DNS records are added.
+- A sending service is still needed, because the domain alone can't send mail. Resend's free tier covers SSA's volume.
+- If SSA later wants to *receive* mail at that address (for example `contact@sciencearena.org`), free forwarding to an existing Gmail (Cloudflare Email Routing or the registrar's forwarding) is enough.
 
 ## Build order
 
