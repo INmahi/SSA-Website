@@ -464,6 +464,10 @@ body {
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.4s;
+  will-change: transform;
+}
+.black-hole:not([data-live]) .black-hole-lens {
+  animation-play-state: paused;
 }
 .black-hole > span {
   position: absolute;
@@ -492,7 +496,7 @@ body {
     repeating-conic-gradient(from 11deg, rgba(220, 228, 255, 0.3) 0deg 1deg, transparent 1deg 17deg);
   -webkit-mask: radial-gradient(circle, transparent 38%, #000 44%, #000 60%, transparent 74%);
   mask: radial-gradient(circle, transparent 38%, #000 44%, #000 60%, transparent 74%);
-  filter: blur(0.3px);
+  will-change: transform;
   animation: black-hole-spin 6s linear infinite;
 }
 /* Event horizon. */

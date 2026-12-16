@@ -63,21 +63,9 @@ export function TimelineCurve({ children, className = "" }: { children: React.Re
     if (!el || !p || !track || !swirl || !geo) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const len = p.getTotalLength();
-    // Sample the curve once, so each frame is a cheap lookup.
-    const STEP = 2;
-    const xs: number[] = [];
-    const ys: number[] = [];
-    for (let s = 0; s <= len; s += STEP) {
-      const q = p.getPointAtLength(s);
-      xs.push(q.x);
-      ys.push(q.y);
-    }
-    const at = (s: number) => {
-      const f = Math.min(Math.max(s, 0), len) / STEP;
-      const i = Math.min(Math.floor(f), xs.length - 2);
-      const t = f - i;
-      return [xs[i] + (xs[i + 1] - xs[i]) * t, ys[i] + (ys[i + 1] - ys[i]) * t] as const;
-    };
+    // Sample the curve once in plain JS, so each frame is a cheap lookup.
+    // (getPointAtLength on a page-long path costs seconds on phones.)
+    const at = sampler(geo.d, len);
     p.style.strokeDasharray = `${len} ${len}`;
     const SCATTER = 70; // how far ahead of the black hole the track frays
     let cur = -1;
@@ -98,6 +86,7 @@ export function TimelineCurve({ children, className = "" }: { children: React.Re
       if (h) {
         h.style.transform = `translate(${hx.toFixed(1)}px, ${hy.toFixed(1)}px)`;
         h.style.opacity = live ? "1" : "0";
+        h.toggleAttribute("data-live", live);
       }
       if (live) {
         // The track just ahead keeps its course but frays as the hole nears it: small,
@@ -234,4 +223,62 @@ function roundedPolyline(pts: Pt[], radius: number) {
   }
   const end = pts[pts.length - 1];
   return d + ` L${end[0].toFixed(1)},${end[1].toFixed(1)}`;
+}
+
+/**
+ * Builds a fast point-at-length lookup for a path made of M, L and C commands.
+ * Lengths are rescaled to `total` (the browser's own length of the path) so the
+ * black hole stays on the tip of the drawn line.
+ */
+function sampler(d: string, total: number) {
+  const nums = d.match(/[MLC]|-?\d*\.?\d+/g) ?? [];
+  const xs: number[] = [];
+  const ys: number[] = [];
+  const ls: number[] = [];
+  let x = 0;
+  let y = 0;
+  let acc = 0;
+  const push = (nx: number, ny: number) => {
+    if (xs.length) acc += Math.hypot(nx - xs[xs.length - 1], ny - ys[ys.length - 1]);
+    xs.push(nx);
+    ys.push(ny);
+    ls.push(acc);
+  };
+  let i = 0;
+  const n = () => parseFloat(nums[i++]);
+  while (i < nums.length) {
+    const c = nums[i++];
+    if (c === "M" || c === "L") {
+      x = n();
+      y = n();
+      push(x, y);
+    } else if (c === "C") {
+      const x1 = n(), y1 = n(), x2 = n(), y2 = n(), x3 = n(), y3 = n();
+      const steps = Math.max(8, Math.ceil(Math.hypot(x3 - x, y3 - y) / 6));
+      for (let k = 1; k <= steps; k++) {
+        const t = k / steps;
+        const u = 1 - t;
+        push(
+          u * u * u * x + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t * x3,
+          u * u * u * y + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y3,
+        );
+      }
+      x = x3;
+      y = y3;
+    }
+  }
+  const scale = acc > 0 ? acc / total : 1;
+  return (s: number) => {
+    const L = Math.min(Math.max(s * scale, 0), acc);
+    let lo = 0;
+    let hi = ls.length - 1;
+    while (hi - lo > 1) {
+      const mid = (lo + hi) >> 1;
+      if (ls[mid] < L) lo = mid;
+      else hi = mid;
+    }
+    const seg = ls[hi] - ls[lo] || 1;
+    const t = (L - ls[lo]) / seg;
+    return [xs[lo] + (xs[hi] - xs[lo]) * t, ys[lo] + (ys[hi] - ys[lo]) * t] as const;
+  };
 }
