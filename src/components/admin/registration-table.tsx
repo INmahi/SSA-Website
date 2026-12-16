@@ -40,7 +40,7 @@ export function RegistrationTable({ eventId, fields, payment, rows }: { eventId:
       {rows.length > 0 && (
         <div className="mt-4 flex flex-wrap gap-3">
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, email, transaction ID…" className={`${inputClass} h-10 max-w-sm text-[14px]`} />
-          <select value={status} onChange={(e) => setStatus(e.target.value)} className={`${inputClass} h-10 w-auto text-[14px]`}>
+          <select value={status} onChange={(e) => setStatus(e.target.value)} className={`${inputClass} h-10 !w-auto text-[14px]`}>
             <option value="">All statuses</option>
             {Object.entries(REG_STATUS).map(([k, l]) => (
               <option key={k} value={k}>{l}</option>
@@ -79,7 +79,7 @@ function Row({ r, fields, payment }: { r: RegRow; fields: RegField[]; payment: b
           </span>
         </button>
         {pending && <span className="spinner" />}
-        <select value={r.status} onChange={(e) => update(e.target.value)} disabled={pending} className={`${inputClass} h-9 w-auto text-[13px]`}>
+        <select value={r.status} onChange={(e) => update(e.target.value)} disabled={pending} className={`${inputClass} h-9 !w-auto text-[13px]`}>
           {Object.entries(REG_STATUS).map(([k, l]) => (
             <option key={k} value={k}>{l}</option>
           ))}

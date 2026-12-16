@@ -1,6 +1,17 @@
 # Event registration: plan
 
-Status: draft plan, still being discussed with Mahi. Nothing is built yet. Goal: replace Google Forms with registration on the SSA website, so each event page is the one place to learn about an event and sign up.
+Status: **v1 is built and live** (16 Dec 2026). Emails wait for the domain.
+
+Built in v1:
+- Per-event switch in Admin → Events → [event] → Registration: Off / Members only / Anyone, open and close times, seat limit.
+- Form builder: short answer, paragraph, email, phone, number, date, multiple choice, checkboxes, dropdown; required or optional; reorder.
+- Form banner (defaults to the event cover) and a description box for the fee and bKash number.
+- Optional bKash transaction ID; those registrations start as "Payment to verify" until an admin confirms them.
+- Public page `/events/[slug]/register` with its own science background, and a Register block on the event page.
+- Admin table with search, status (Payment to verify / Confirmed / Attended / Cancelled), delete, and Excel download.
+- Spam: honeypot field, one registration per email per event, all checks repeated in the database function `register_for_event`.
+
+Not yet: emails (after the domain), Turnstile, copying a form from a past event, QR code for the link. Goal: replace Google Forms with registration on the SSA website, so each event page is the one place to learn about an event and sign up.
 
 ## What people will see
 
