@@ -274,23 +274,25 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Team + alumni strips */}
-      {[
-        { href: "/team", title: C.people.teamTitle, text: C.people.teamText, cta: C.people.teamCta, bg: "bg-paper" },
-        { href: "/alumni", title: C.people.alumniTitle, text: C.people.alumniText, cta: C.people.alumniCta, bg: "bg-paper-2/60" },
-      ].map((c) => (
-        <section key={c.href} aria-label={c.title} className={`relative z-10 border-t border-line ${c.bg}`}>
-          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 px-5 py-6 md:px-10 md:py-7" data-reveal>
-            <div>
-              <h2 className="headline text-xl md:text-2xl">{c.title}</h2>
-              <p className="mt-1 max-w-xl text-[14.5px] text-ink-2">{c.text}</p>
+      {/* Team + alumni, side by side in one row */}
+      <section aria-label={`${C.people.teamTitle} and ${C.people.alumniTitle}`} className="relative z-10 border-t border-line">
+        <div className="mx-auto grid max-w-[1440px] grid-cols-2 divide-x divide-line">
+          {[
+            { href: "/team", title: C.people.teamTitle, text: C.people.teamText, cta: C.people.teamCta, bg: "bg-paper" },
+            { href: "/alumni", title: C.people.alumniTitle, text: C.people.alumniText, cta: C.people.alumniCta, bg: "bg-paper-2/60" },
+          ].map((c) => (
+            <div key={c.href} className={`flex flex-col justify-between gap-4 px-5 py-6 md:flex-row md:flex-wrap md:items-center md:px-10 md:py-7 ${c.bg}`} data-reveal>
+              <div>
+                <h2 className="headline text-lg md:text-2xl">{c.title}</h2>
+                <p className="mt-1 max-w-xl text-[13.5px] leading-snug text-ink-2 md:text-[14.5px]">{c.text}</p>
+              </div>
+              <PendingLink href={c.href} className={buttonClass("ghost", "h-10 self-start px-4 text-[13.5px] md:h-11 md:self-auto md:px-5 md:text-[14px]")}>
+                {c.cta} <span aria-hidden>→</span>
+              </PendingLink>
             </div>
-            <PendingLink href={c.href} className={buttonClass("ghost", "h-11 px-5 text-[14px]")}>
-              {c.cta} <span aria-hidden>→</span>
-            </PendingLink>
-          </div>
-        </section>
-      ))}
+          ))}
+        </div>
+      </section>
     </main>
   );
 }
