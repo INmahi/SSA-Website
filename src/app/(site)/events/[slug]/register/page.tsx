@@ -8,6 +8,7 @@ import { regState } from "@/lib/registration";
 import Image from "next/image";
 import { PlateLayer } from "@/components/home/science-plates";
 import { mediaUrl } from "@/lib/storage";
+import { RegSolar } from "@/components/events/reg-solar";
 import { CopyNumber } from "@/components/events/copy-number";
 
 export const dynamic = "force-dynamic";
@@ -109,7 +110,7 @@ export default async function RegisterPage({ params }: { params: Promise<{ slug:
   return (
     <main className="reg-page relative pb-24">
       <div className="reg-bg" aria-hidden>
-        <PlateLayer kind="orbit" color="var(--color-signal)" className="reg-orbit-bg absolute inset-0 opacity-[0.16]" />
+        <RegSolar />
         <PlateLayer kind="stars" color="var(--color-cobalt)" className="absolute inset-0 opacity-[0.06]" />
         <div className="reg-glow" />
       </div>

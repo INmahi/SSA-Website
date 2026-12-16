@@ -504,8 +504,15 @@ body {
     radial-gradient(30rem 24rem at 5% 90%, color-mix(in srgb, var(--color-signal) 10%, transparent), transparent 70%);
 }
 /* ---------- Registration: lab entry ---------- */
-.reg-orbit-bg { animation: reg-drift 120s linear infinite; transform-origin: 70% 40%; }
-@keyframes reg-drift { to { transform: rotate(360deg); } }
+.reg-solar { position: absolute; width: min(1100px, 150vw); aspect-ratio: 1; right: max(-260px, -20vw); top: 50%; translate: 0 -50%; opacity: 0.5; }
+@media (max-width: 1023px) { .reg-solar { right: 50%; translate: 50% -50%; opacity: 0.35; } }
+.reg-solar .ring { fill: none; stroke: color-mix(in srgb, var(--color-signal) 30%, transparent); stroke-width: 1.2; }
+.reg-solar .ring.dashed { stroke-dasharray: 3 7; }
+.reg-solar .sun { fill: color-mix(in srgb, var(--color-signal) 28%, transparent); }
+.reg-solar .halo { fill: none; stroke: color-mix(in srgb, var(--color-signal) 18%, transparent); stroke-width: 10; }
+.reg-solar .planet { fill: color-mix(in srgb, var(--color-signal) 38%, var(--color-paper)); }
+.reg-solar .orb { transform-box: view-box; transform-origin: 500px 500px; animation: reg-orbit-spin linear infinite; }
+@keyframes reg-orbit-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 .spec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; list-style: none; padding: 0; margin-left: 0; }
 .spec-tile {
   display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.85rem 0.9rem;
@@ -631,7 +638,7 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .lab-plate { animation: none; clip-path: none; }
   .lab-row-in, .lab-receipt { animation: lab-fade 200ms ease forwards; transform: none; }
-  .lab-pulse::after, .reg-orbit-bg { animation: none; }
+  .lab-pulse::after, .reg-solar .orb { animation: none; }
   .spec-tile, .slip { animation: lab-fade 200ms ease forwards; transform: none; }
   .lab-check circle, .lab-check path { animation: none; stroke-dashoffset: 0; }
 }
