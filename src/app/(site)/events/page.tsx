@@ -6,6 +6,9 @@ import { getEvents } from "@/lib/data";
 import { formatDateRange, year } from "@/lib/format";
 import { mediaUrl } from "@/lib/storage";
 import { EVENT_CATEGORIES } from "@/lib/types";
+import { PlateLayer, type PlateKind } from "@/components/home/science-plates";
+
+const PLATE_FOR: Record<string, PlateKind> = { observation: "stars", talk: "wave", workshop: "lattice", festival: "orbit", competition: "spectrum", olympiad: "spectrum", hackathon: "lattice" };
 
 export const revalidate = 300;
 export const metadata: Metadata = { title: "Events", description: "Talks, workshops, study circles, festivals and hackathons by SUST Science Arena." };
@@ -44,8 +47,10 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
                 <li key={e.id} data-reveal style={{ "--reveal-i": i } as React.CSSProperties}>
                   <article className="group relative grid grid-cols-[96px_1fr] gap-4 border-b border-line py-5 sm:grid-cols-[160px_1fr] md:gap-8">
                     <div className="relative aspect-[4/3] overflow-hidden bg-paper-2">
-                      {e.cover_url && (
+                      {e.cover_url ? (
                         <Image src={mediaUrl(e.cover_url)!} alt="" fill sizes="160px" className="object-cover grayscale-[30%] transition duration-500 group-hover:grayscale-0" />
+                      ) : (
+                        <PlateLayer kind={PLATE_FOR[e.category] ?? "contour"} className="absolute inset-0 text-signal/40" />
                       )}
                     </div>
                     <div>
