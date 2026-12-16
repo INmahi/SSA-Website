@@ -466,45 +466,22 @@ body {
   transition: opacity 0.4s;
   will-change: transform;
 }
-.black-hole:not([data-live]) .black-hole-lens {
+.black-hole:not([data-live]) .black-hole-sky {
   animation-play-state: paused;
 }
-.black-hole > span {
+.black-hole > * {
   position: absolute;
   left: 0;
   top: 0;
   border-radius: 9999px;
   transform: translate(-50%, -50%);
 }
-/* Dark, starry surroundings that fade out into the page. */
-.black-hole-halo {
-  width: 64px;
-  height: 64px;
-  background:
-    radial-gradient(circle at 30% 28%, rgba(255, 255, 255, 0.9) 0 0.6px, transparent 1.2px),
-    radial-gradient(circle at 72% 35%, rgba(255, 255, 255, 0.8) 0 0.5px, transparent 1px),
-    radial-gradient(circle at 64% 76%, rgba(255, 255, 255, 0.85) 0 0.6px, transparent 1.2px),
-    radial-gradient(circle at 24% 66%, rgba(255, 255, 255, 0.7) 0 0.5px, transparent 1px),
-    radial-gradient(circle at 50% 12%, rgba(255, 255, 255, 0.6) 0 0.4px, transparent 0.9px),
-    radial-gradient(circle, #0a0c12 0%, #141824 38%, rgba(20, 24, 36, 0.75) 52%, rgba(20, 24, 36, 0) 72%);
-}
-/* Lensed starlight: faint streaks bent into rings round the hole, slowly turning. */
-.black-hole-lens {
-  width: 44px;
-  height: 44px;
-  background: repeating-conic-gradient(from 0deg, rgba(220, 228, 255, 0.55) 0deg 2deg, transparent 2deg 23deg),
-    repeating-conic-gradient(from 11deg, rgba(220, 228, 255, 0.3) 0deg 1deg, transparent 1deg 17deg);
-  -webkit-mask: radial-gradient(circle, transparent 38%, #000 44%, #000 60%, transparent 74%);
-  mask: radial-gradient(circle, transparent 38%, #000 44%, #000 60%, transparent 74%);
+/* A patch of night sky with lensed starlight, slowly turning round the hole. */
+.black-hole-sky {
+  width: 96px;
+  height: 96px;
   will-change: transform;
-  animation: black-hole-spin 6s linear infinite;
-}
-/* Event horizon. */
-.black-hole-core {
-  width: 16px;
-  height: 16px;
-  background: #000;
-  box-shadow: 0 0 0 1px rgba(150, 160, 190, 0.35), 0 0 8px 2px rgba(0, 0, 0, 0.6);
+  animation: black-hole-spin 40s linear infinite;
 }
 @keyframes black-hole-spin {
   to {
@@ -512,7 +489,7 @@ body {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .black-hole-lens {
+  .black-hole-sky {
     animation: none;
   }
 }

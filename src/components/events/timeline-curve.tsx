@@ -140,9 +140,7 @@ export function TimelineCurve({ children, className = "" }: { children: React.Re
       )}
       {geo && (
         <div ref={hole} aria-hidden className="black-hole">
-          <span className="black-hole-halo" />
-          <span className="black-hole-lens" />
-          <span className="black-hole-core" />
+          <canvas ref={paintBlackHole} className="black-hole-sky" />
         </div>
       )}
       {children}
@@ -281,4 +279,80 @@ function sampler(d: string, total: number) {
     const t = (L - ls[lo]) / seg;
     return [xs[lo] + (xs[hi] - xs[lo]) * t, ys[lo] + (ys[hi] - ys[lo]) * t] as const;
   };
+}
+
+/**
+ * Paints the black hole once: a small patch of night sky whose stars are smeared
+ * into arcs around a black disc, the way gravity bends their light.
+ */
+function paintBlackHole(c: HTMLCanvasElement | null) {
+  if (!c || c.dataset.painted) return;
+  c.dataset.painted = "1";
+  const SIZE = 96;
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  c.width = c.height = SIZE * dpr;
+  const g = c.getContext("2d");
+  if (!g) return;
+  g.scale(dpr, dpr);
+  const m = SIZE / 2;
+  const R = 15; // event horizon radius
+  // Seeded random, so every visit paints the same sky.
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+
+  // Deep space.
+  const sky = g.createRadialGradient(m, m, 0, m, m, m);
+  sky.addColorStop(0, "#020204");
+  sky.addColorStop(0.55, "#0b0c12");
+  sky.addColorStop(1, "#0c0d13");
+  g.fillStyle = sky;
+  g.fillRect(0, 0, SIZE, SIZE);
+
+  // Stars: far ones are points, near ones are stretched into arcs around the hole.
+  for (let i = 0; i < 320; i++) {
+    const r = R * 1.08 + Math.pow(rnd(), 0.9) * (m - R);
+    const a = rnd() * Math.PI * 2;
+    const pull = Math.pow(R / (r - R * 0.95), 2.2);
+    const span = Math.min(0.9, pull * 0.1);
+    const b = 0.35 + rnd() * 0.65;
+    const tint = rnd();
+    const col = tint < 0.15 ? "255,214,170" : tint < 0.3 ? "190,210,255" : "255,255,255";
+    const streak = span > 0.06;
+    g.strokeStyle = `rgba(${col},${(b * (streak ? 0.7 : 0.9)).toFixed(2)})`;
+    g.lineWidth = streak ? 0.5 : 0.45 + 0.5 * b;
+    g.lineCap = "round";
+    g.beginPath();
+    g.arc(m, m, r, a, a + (streak ? span : 0.012));
+    g.stroke();
+  }
+
+  // Faint Einstein ring of bent light.
+  g.save();
+  g.shadowColor = "rgba(200,210,255,0.6)";
+  g.shadowBlur = 4;
+  g.strokeStyle = "rgba(190,200,235,0.22)";
+  g.lineWidth = 1.2;
+  g.beginPath();
+  g.arc(m, m, R * 1.55, 0, Math.PI * 2);
+  g.stroke();
+  g.restore();
+
+  // Shadow just outside the horizon, then the horizon itself.
+  const dark = g.createRadialGradient(m, m, R * 0.9, m, m, R * 1.45);
+  dark.addColorStop(0, "rgba(0,0,0,1)");
+  dark.addColorStop(1, "rgba(0,0,0,0)");
+  g.fillStyle = dark;
+  g.fillRect(0, 0, SIZE, SIZE);
+  g.fillStyle = "#000";
+  g.beginPath();
+  g.arc(m, m, R, 0, Math.PI * 2);
+  g.fill();
+
+  // Fade the patch of sky softly into the page.
+  g.globalCompositeOperation = "destination-in";
+  const edge = g.createRadialGradient(m, m, m * 0.55, m, m, m);
+  edge.addColorStop(0, "rgba(0,0,0,1)");
+  edge.addColorStop(1, "rgba(0,0,0,0)");
+  g.fillStyle = edge;
+  g.fillRect(0, 0, SIZE, SIZE);
 }
