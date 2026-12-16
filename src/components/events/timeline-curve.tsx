@@ -79,7 +79,7 @@ export function TimelineCurve({ children, className = "" }: { children: React.Re
       return [xs[i] + (xs[i + 1] - xs[i]) * t, ys[i] + (ys[i + 1] - ys[i]) * t] as const;
     };
     p.style.strokeDasharray = `${len} ${len}`;
-    const REACH = 120; // how far ahead the black hole bends the track
+    const SCATTER = 70; // how far ahead of the black hole the track frays
     let cur = -1;
     let raf = 0;
     const target = () => {
@@ -100,30 +100,22 @@ export function TimelineCurve({ children, className = "" }: { children: React.Re
         h.style.opacity = live ? "1" : "0";
       }
       if (live) {
-        // The track just ahead is pulled in: it is drawn as a thin band (two strands, like
-        // the track's edges) that wraps round the hole and sinks into it.
-        const reach = Math.min(REACH, len - t);
+        // The track just ahead keeps its course but frays as the hole nears it: small,
+        // growing scatter across the line, broken into fragments.
+        const reach = Math.min(SCATTER, len - t);
         let d = "";
-        const n = 56;
-        for (const off of [-2.6, 2.6]) {
-          for (let i = 0; i <= n; i++) {
-            const k = Math.pow(i / n, 1.5); // more samples close to the hole
-            const s = t + reach * k;
-            const [x, y] = at(s);
-            const [x2, y2] = at(s + 1);
-            const tl = Math.hypot(x2 - x, y2 - y) || 1;
-            // Offset across the track to get this strand's edge.
-            const ex = x - ((y2 - y) / tl) * off;
-            const ey = y + ((x2 - x) / tl) * off;
-            const f = (1 - k) * (1 - k); // pull is strongest right at the hole
-            const ang = 4.2 * f;
-            const shrink = 1 - 0.9 * f;
-            const vx = (ex - hx) * shrink;
-            const vy = (ey - hy) * shrink;
-            const px = hx + vx * Math.cos(ang) - vy * Math.sin(ang);
-            const py = hy + vx * Math.sin(ang) + vy * Math.cos(ang);
-            d += `${i ? "L" : "M"}${px.toFixed(1)},${py.toFixed(1)}`;
-          }
+        const n = 40;
+        for (let i = 0; i <= n; i++) {
+          const k = i / n;
+          const s = t + reach * k;
+          const [x, y] = at(s);
+          const [x2, y2] = at(s + 1);
+          const tl = Math.hypot(x2 - x, y2 - y) || 1;
+          const amp = 4.5 * (1 - k) * (1 - k);
+          const jitter = amp * Math.sin(s * 1.7) * Math.cos(s * 0.63);
+          const px = x - ((y2 - y) / tl) * jitter;
+          const py = y + ((x2 - x) / tl) * jitter;
+          d += `${i ? "L" : "M"}${px.toFixed(1)},${py.toFixed(1)}`;
         }
         swirl.setAttribute("d", d);
         swirl.style.opacity = "1";
@@ -152,14 +144,15 @@ export function TimelineCurve({ children, className = "" }: { children: React.Re
       {geo && (
         <svg aria-hidden className="pointer-events-none absolute left-0 top-0 overflow-visible" width={geo.w} height={geo.h}>
           <path ref={trackRef} d={geo.d} fill="none" stroke="currentColor" strokeWidth={6} className="text-ink/5" />
-          {/* The stretch of track being bent into the black hole. */}
-          <path ref={swirlRef} fill="none" stroke="currentColor" strokeWidth={1.2} strokeLinecap="round" className="text-ink/35" style={{ opacity: 0 }} />
+          {/* The stretch of track just ahead of the black hole, frayed by it. */}
+          <path ref={swirlRef} fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeDasharray="3 3" className="text-ink/30" style={{ opacity: 0 }} />
           <path ref={line} d={geo.d} fill="none" stroke="currentColor" strokeWidth={2} className="text-signal" strokeLinecap="round" />
         </svg>
       )}
       {geo && (
         <div ref={hole} aria-hidden className="black-hole">
-          <span className="black-hole-disk" />
+          <span className="black-hole-halo" />
+          <span className="black-hole-lens" />
           <span className="black-hole-core" />
         </div>
       )}

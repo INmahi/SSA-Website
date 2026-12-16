@@ -465,28 +465,42 @@ body {
   opacity: 0;
   transition: opacity 0.4s;
 }
-.black-hole-disk,
-.black-hole-core {
+.black-hole > span {
   position: absolute;
+  left: 0;
+  top: 0;
   border-radius: 9999px;
   transform: translate(-50%, -50%);
 }
-/* Accretion disk: a tilted, glowing ring that swirls. */
-.black-hole-disk {
-  width: 38px;
-  height: 38px;
-  background: conic-gradient(from 0deg, rgba(10, 108, 201, 0.95), rgba(140, 200, 255, 0.9), rgba(255, 196, 120, 0.85), rgba(10, 108, 201, 0.2), rgba(10, 108, 201, 0.95));
-  -webkit-mask: radial-gradient(circle, transparent 36%, #000 42%, #000 54%, transparent 66%);
-  mask: radial-gradient(circle, transparent 36%, #000 42%, #000 54%, transparent 66%);
-  filter: drop-shadow(0 0 5px rgba(10, 108, 201, 0.5));
-  animation: black-hole-spin 1.6s linear infinite;
+/* Dark, starry surroundings that fade out into the page. */
+.black-hole-halo {
+  width: 64px;
+  height: 64px;
+  background:
+    radial-gradient(circle at 30% 28%, rgba(255, 255, 255, 0.9) 0 0.6px, transparent 1.2px),
+    radial-gradient(circle at 72% 35%, rgba(255, 255, 255, 0.8) 0 0.5px, transparent 1px),
+    radial-gradient(circle at 64% 76%, rgba(255, 255, 255, 0.85) 0 0.6px, transparent 1.2px),
+    radial-gradient(circle at 24% 66%, rgba(255, 255, 255, 0.7) 0 0.5px, transparent 1px),
+    radial-gradient(circle at 50% 12%, rgba(255, 255, 255, 0.6) 0 0.4px, transparent 0.9px),
+    radial-gradient(circle, #0a0c12 0%, #141824 38%, rgba(20, 24, 36, 0.75) 52%, rgba(20, 24, 36, 0) 72%);
 }
-/* Event horizon: a black core with a faint photon ring. */
+/* Lensed starlight: faint streaks bent into rings round the hole, slowly turning. */
+.black-hole-lens {
+  width: 44px;
+  height: 44px;
+  background: repeating-conic-gradient(from 0deg, rgba(220, 228, 255, 0.55) 0deg 2deg, transparent 2deg 23deg),
+    repeating-conic-gradient(from 11deg, rgba(220, 228, 255, 0.3) 0deg 1deg, transparent 1deg 17deg);
+  -webkit-mask: radial-gradient(circle, transparent 38%, #000 44%, #000 60%, transparent 74%);
+  mask: radial-gradient(circle, transparent 38%, #000 44%, #000 60%, transparent 74%);
+  filter: blur(0.3px);
+  animation: black-hole-spin 6s linear infinite;
+}
+/* Event horizon. */
 .black-hole-core {
-  width: 13px;
-  height: 13px;
-  background: radial-gradient(circle, #000 55%, #0b1a33 100%);
-  box-shadow: 0 0 0 1px rgba(160, 210, 255, 0.7), 0 0 10px 3px rgba(0, 0, 0, 0.35);
+  width: 16px;
+  height: 16px;
+  background: #000;
+  box-shadow: 0 0 0 1px rgba(150, 160, 190, 0.35), 0 0 8px 2px rgba(0, 0, 0, 0.6);
 }
 @keyframes black-hole-spin {
   to {
@@ -494,7 +508,7 @@ body {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .black-hole-disk {
+  .black-hole-lens {
     animation: none;
   }
 }
