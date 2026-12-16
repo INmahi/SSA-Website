@@ -50,7 +50,7 @@ export default async function RegistrationAdmin({ params }: { params: Promise<{ 
           guest_access_days: e.guest_access_days ?? 7,
         }}
       />
-      <RegistrationTable eventId={e.id} fields={fields} payment={!!e.reg_payment} rows={(rows ?? []) as RegRow[]} />
+      <RegistrationTable eventId={e.id} fields={fields} payment={!!e.reg_payment} rows={(rows ?? []) as unknown as RegRow[]} />
     </>
   );
 }
