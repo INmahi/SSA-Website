@@ -6,7 +6,7 @@ import { buttonClass } from "@/components/ui/button-class";
 import { inputClass } from "@/components/ui/field";
 import { REG_STATUS, answerText, type RegField } from "@/lib/registration";
 
-export type RegRow = { id: string; name: string; email: string; answers: Record<string, unknown>; txid: string | null; status: string; created_at: string };
+export type RegRow = { id: string; name: string; email: string; answers: Record<string, unknown>; txid: string | null; status: string; created_at: string; event_teams?: { name: string; code: string } | null };
 
 export function RegistrationTable({ eventId, fields, payment, rows }: { eventId: string; fields: RegField[]; payment: boolean; rows: RegRow[] }) {
   const [q, setQ] = useState("");
@@ -76,6 +76,7 @@ function Row({ r, fields, payment }: { r: RegRow; fields: RegField[]; payment: b
           <span className="block text-[13px] text-mute">
             {r.email} · {new Date(r.created_at).toLocaleString("en-GB", { timeZone: "Asia/Dhaka", dateStyle: "medium", timeStyle: "short" })}
             {payment && r.txid ? ` · TrxID ${r.txid}` : ""}
+            {r.event_teams ? ` · Team ${r.event_teams.name} (${r.event_teams.code})` : ""}
           </span>
         </button>
         {pending && <span className="spinner" />}

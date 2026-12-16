@@ -7,11 +7,11 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const { id } = await params;
   const { user, profile, supabase } = await getViewer();
   if (!user || !isReviewer(profile)) return new NextResponse("Not allowed", { status: 403 });
-  const { data: e } = await supabase.from("events").select("title, slug, reg_fields, reg_payment").eq("id", id).maybeSingle();
+  const { data: e } = await supabase.from("events").select("title, slug, reg_fields, reg_payment, team_mode").eq("id", id).maybeSingle();
   if (!e) return new NextResponse("Not found", { status: 404 });
   const { data: rows } = await supabase
     .from("event_registrations")
-    .select("name, email, answers, txid, status, created_at")
+    .select("name, email, answers, txid, status, created_at, event_teams!event_registrations_team_id_fkey(name, code)")
     .eq("event_id", id)
     .order("created_at", { ascending: true });
 
@@ -25,6 +25,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     { header: "Email", key: "email", width: 30 },
     ...fields.map((f) => ({ header: f.label, key: `f_${f.id}`, width: Math.min(40, Math.max(14, f.label.length + 4)) })),
     ...(e.reg_payment ? [{ header: "bKash TrxID", key: "txid", width: 18 }] : []),
+    ...(e.team_mode ? [{ header: "Team", key: "team", width: 22 }, { header: "Team code", key: "team_code", width: 12 }] : []),
     { header: "Status", key: "status", width: 18 },
   ];
   (rows ?? []).forEach((r, i) => {
@@ -35,6 +36,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
       email: r.email,
       txid: r.txid ?? "",
       status: REG_STATUS[r.status] ?? r.status,
+      team: (r as { event_teams?: { name: string } | null }).event_teams?.name ?? "",
+      team_code: (r as { event_teams?: { code: string } | null }).event_teams?.code ?? "",
     };
     for (const f of fields) row[`f_${f.id}`] = answerText((r.answers as Record<string, unknown>)[f.id]);
     ws.addRow(row);

@@ -19,7 +19,7 @@ export default async function RegistrationAdmin({ params }: { params: Promise<{ 
   if (!e) notFound();
   const { data: rows } = await supabase
     .from("event_registrations")
-    .select("id, name, email, answers, txid, status, created_at")
+    .select("id, name, email, answers, txid, status, created_at, event_teams!event_registrations_team_id_fkey(name, code)")
     .eq("event_id", id)
     .order("created_at", { ascending: false });
   const fields = (e.reg_fields ?? []) as RegField[];
