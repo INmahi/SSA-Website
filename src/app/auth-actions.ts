@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { BD_DIVISIONS, isValidLocation } from "@/lib/bd-geo";
 import type { FormState } from "./actions";
+import { getSettings } from "@/lib/data";
 
 const AFF = ["student", "faculty", "researcher", "alumni", "other"];
 
@@ -26,6 +27,7 @@ export async function signIn(_prev: FormState, form: FormData): Promise<FormStat
 }
 
 export async function signUp(_prev: FormState, form: FormData): Promise<FormState & { confirm?: boolean }> {
+  if (!(await getSettings()).signupsOpen) return { error: "New accounts are paused for now. Please check back later." };
   const v = (k: string) => String(form.get(k) ?? "").trim();
   const full_name = v("full_name");
   const email = v("email").toLowerCase();

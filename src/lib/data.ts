@@ -156,3 +156,16 @@ export const getAlumniContent = cache(async () => {
     return mergeContent(ALUMNI_DEFAULTS, data?.value);
   }, ALUMNI_DEFAULTS, "alumni content");
 });
+
+export type SiteSettings = { signupsOpen: boolean };
+export const SETTINGS_DEFAULTS: SiteSettings = { signupsOpen: false };
+
+/** Site-wide switches (site_content "settings"). Read fresh, never cached across requests. */
+export async function getSettings(): Promise<SiteSettings> {
+  return safe(async () => {
+    const { data, error } = await createPublicClient().from("site_content").select("value").eq("key", "settings").maybeSingle();
+    if (error) throw error;
+    const v = (data?.value ?? {}) as Partial<SiteSettings>;
+    return { signupsOpen: typeof v.signupsOpen === "boolean" ? v.signupsOpen : SETTINGS_DEFAULTS.signupsOpen };
+  }, SETTINGS_DEFAULTS, "settings");
+}

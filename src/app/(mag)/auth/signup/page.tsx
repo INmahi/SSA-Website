@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import { SignupForm } from "@/components/magazine/auth-forms";
 import { PlateLayer } from "@/components/home/science-plates";
+import Link from "next/link";
+import { getSettings } from "@/lib/data";
 
 export const metadata: Metadata = { title: "Create account" };
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const { next } = await searchParams;
+  const { signupsOpen } = await getSettings();
   return (
     <main className="mx-auto grid min-h-[calc(100svh-var(--header-h))] max-w-[1440px] md:grid-cols-2">
       <div className="relative hidden overflow-hidden bg-ink text-paper md:block">
@@ -20,7 +23,17 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ n
           <h1 className="display text-5xl md:text-6xl">Join the magazine.</h1>
           <p className="mt-4 text-ink-2">Anyone in Bangladesh can write for SSA Magazine: students, faculty, researchers. Your details appear on your byline.</p>
           <div className="mt-10">
-            <SignupForm next={next} />
+            {signupsOpen ? (
+              <SignupForm next={next} />
+            ) : (
+              <div className="rounded-md border border-line bg-card p-6">
+                <p className="headline text-xl">New accounts are paused for now.</p>
+                <p className="mt-2 text-ink-2">We&apos;ll open sign-ups again soon. Already have an account?</p>
+                <Link href={`/auth/login${next ? `?next=${encodeURIComponent(next)}` : ""}`} className="mt-4 inline-block font-semibold underline underline-offset-4 hover:text-signal">
+                  Sign in
+                </Link>
+              </div>
+            )}
           </div>
         </div>
       </div>

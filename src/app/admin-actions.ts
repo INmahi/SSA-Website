@@ -24,6 +24,7 @@ export async function saveSiteContent(key: string, value: unknown): Promise<Resu
     if (error) throw new Error(error.message);
     revalidatePath("/");
     if (key === "alumni") revalidatePath("/alumni");
+    if (key === "settings") revalidatePath("/auth/signup");
     return { ok: true };
   } catch (e) {
     return fail(e);

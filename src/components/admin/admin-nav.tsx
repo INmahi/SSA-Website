@@ -12,6 +12,7 @@ const ITEMS = [
   { href: "/magazine/review", label: "Magazine reviews", admin: false },
   { href: "/admin/messages", label: "Messages", admin: true },
   { href: "/admin/users", label: "People & roles", admin: true },
+  { href: "/admin/settings", label: "Settings", admin: true },
 ];
 
 export function AdminNav({ isAdmin }: { isAdmin: boolean }) {
