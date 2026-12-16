@@ -10,6 +10,8 @@ export function TimelineCurve({ children, className = "" }: { children: React.Re
   const box = useRef<HTMLDivElement>(null);
   const line = useRef<SVGPathElement>(null);
   const hole = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<SVGPathElement>(null);
+  const swirlRef = useRef<SVGPathElement>(null);
   const [geo, setGeo] = useState<{ w: number; h: number; d: string } | null>(null);
 
   useEffect(() => {
@@ -51,35 +53,96 @@ export function TimelineCurve({ children, className = "" }: { children: React.Re
     };
   }, []);
 
-  // Draw the line in as the reader scrolls down.
+  // Draw the line in as the reader scrolls down. The drawn length glides towards the
+  // scroll position instead of jumping with it, so the motion stays smooth.
   useEffect(() => {
     const el = box.current;
     const p = line.current;
-    if (!el || !p || !geo) return;
+    const track = trackRef.current;
+    const swirl = swirlRef.current;
+    if (!el || !p || !track || !swirl || !geo) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const len = p.getTotalLength();
-    p.style.strokeDasharray = `${len}`;
+    // Sample the curve once, so each frame is a cheap lookup.
+    const STEP = 2;
+    const xs: number[] = [];
+    const ys: number[] = [];
+    for (let s = 0; s <= len; s += STEP) {
+      const q = p.getPointAtLength(s);
+      xs.push(q.x);
+      ys.push(q.y);
+    }
+    const at = (s: number) => {
+      const f = Math.min(Math.max(s, 0), len) / STEP;
+      const i = Math.min(Math.floor(f), xs.length - 2);
+      const t = f - i;
+      return [xs[i] + (xs[i + 1] - xs[i]) * t, ys[i] + (ys[i + 1] - ys[i]) * t] as const;
+    };
+    p.style.strokeDasharray = `${len} ${len}`;
+    const REACH = 120; // how far ahead the black hole bends the track
+    let cur = -1;
     let raf = 0;
-    const update = () => {
-      raf = 0;
+    const target = () => {
       const r = el.getBoundingClientRect();
-      const seen = Math.min(1, Math.max(0, (window.innerHeight * 0.8 - r.top) / r.height));
-      p.style.strokeDashoffset = `${len * (1 - seen)}`;
-      // The black hole rides the leading tip of the line.
+      return Math.min(1, Math.max(0, (window.innerHeight * 0.8 - r.top) / r.height));
+    };
+    const frame = () => {
+      const goal = target();
+      cur = cur < 0 ? goal : cur + (goal - cur) * 0.12;
+      if (Math.abs(goal - cur) < 0.0004) cur = goal;
+      const t = len * cur;
+      p.style.strokeDashoffset = `${len - t}`;
+      const live = cur > 0.002 && cur < 0.998;
+      const [hx, hy] = at(t);
       const h = hole.current;
       if (h) {
-        const tip = p.getPointAtLength(len * seen);
-        h.style.transform = `translate(${tip.x}px, ${tip.y}px)`;
-        h.style.opacity = seen > 0.002 && seen < 0.998 ? "1" : "0";
+        h.style.transform = `translate(${hx.toFixed(1)}px, ${hy.toFixed(1)}px)`;
+        h.style.opacity = live ? "1" : "0";
       }
+      if (live) {
+        // The track just ahead is pulled in: it is drawn as a thin band (two strands, like
+        // the track's edges) that wraps round the hole and sinks into it.
+        const reach = Math.min(REACH, len - t);
+        let d = "";
+        const n = 56;
+        for (const off of [-2.6, 2.6]) {
+          for (let i = 0; i <= n; i++) {
+            const k = Math.pow(i / n, 1.5); // more samples close to the hole
+            const s = t + reach * k;
+            const [x, y] = at(s);
+            const [x2, y2] = at(s + 1);
+            const tl = Math.hypot(x2 - x, y2 - y) || 1;
+            // Offset across the track to get this strand's edge.
+            const ex = x - ((y2 - y) / tl) * off;
+            const ey = y + ((x2 - x) / tl) * off;
+            const f = (1 - k) * (1 - k); // pull is strongest right at the hole
+            const ang = 4.2 * f;
+            const shrink = 1 - 0.9 * f;
+            const vx = (ex - hx) * shrink;
+            const vy = (ey - hy) * shrink;
+            const px = hx + vx * Math.cos(ang) - vy * Math.sin(ang);
+            const py = hy + vx * Math.sin(ang) + vy * Math.cos(ang);
+            d += `${i ? "L" : "M"}${px.toFixed(1)},${py.toFixed(1)}`;
+          }
+        }
+        swirl.setAttribute("d", d);
+        swirl.style.opacity = "1";
+        track.style.strokeDasharray = `${t.toFixed(1)} ${reach.toFixed(1)} ${len}`;
+      } else {
+        swirl.style.opacity = "0";
+        track.style.strokeDasharray = "none";
+      }
+      raf = cur === goal ? 0 : requestAnimationFrame(frame);
     };
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update);
+    const wake = () => {
+      if (!raf) raf = requestAnimationFrame(frame);
     };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
+    frame();
+    window.addEventListener("scroll", wake, { passive: true });
+    window.addEventListener("resize", wake);
     return () => {
-      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("scroll", wake);
+      window.removeEventListener("resize", wake);
       cancelAnimationFrame(raf);
     };
   }, [geo]);
@@ -88,7 +151,9 @@ export function TimelineCurve({ children, className = "" }: { children: React.Re
     <div ref={box} className={`relative ${className}`}>
       {geo && (
         <svg aria-hidden className="pointer-events-none absolute left-0 top-0 overflow-visible" width={geo.w} height={geo.h}>
-          <path d={geo.d} fill="none" stroke="currentColor" strokeWidth={6} className="text-ink/5" />
+          <path ref={trackRef} d={geo.d} fill="none" stroke="currentColor" strokeWidth={6} className="text-ink/5" />
+          {/* The stretch of track being bent into the black hole. */}
+          <path ref={swirlRef} fill="none" stroke="currentColor" strokeWidth={1.2} strokeLinecap="round" className="text-ink/35" style={{ opacity: 0 }} />
           <path ref={line} d={geo.d} fill="none" stroke="currentColor" strokeWidth={2} className="text-signal" strokeLinecap="round" />
         </svg>
       )}
