@@ -67,7 +67,7 @@ export function TimelineCurve({ children, className = "" }: { children: React.Re
     // (getPointAtLength on a page-long path costs seconds on phones.)
     const at = sampler(geo.d, len);
     p.style.strokeDasharray = `${len} ${len}`;
-    const SCATTER = 70; // how far ahead of the black hole the track frays
+    const SCATTER = 40; // how far ahead of the black hole the track frays
     let cur = -1;
     let raf = 0;
     const target = () => {
@@ -100,7 +100,7 @@ export function TimelineCurve({ children, className = "" }: { children: React.Re
           const [x, y] = at(s);
           const [x2, y2] = at(s + 1);
           const tl = Math.hypot(x2 - x, y2 - y) || 1;
-          const amp = 4.5 * (1 - k) * (1 - k);
+          const amp = 2.5 * (1 - k) * (1 - k);
           const jitter = amp * Math.sin(s * 1.7) * Math.cos(s * 0.63);
           const px = x - ((y2 - y) / tl) * jitter;
           const py = y + ((x2 - x) / tl) * jitter;
