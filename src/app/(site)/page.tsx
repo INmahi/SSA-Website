@@ -176,6 +176,11 @@ export default async function HomePage() {
               </article>
             ))}
           </div>
+          <div className="mt-10 flex justify-center" data-reveal>
+            <PendingLink href="/events" className={buttonClass("primary", "h-12 px-7 text-[15px]")}>
+              View all events <span aria-hidden>→</span>
+            </PendingLink>
+          </div>
         </div>
       </section>
 
