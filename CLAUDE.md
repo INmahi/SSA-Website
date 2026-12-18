@@ -206,10 +206,20 @@ Key functions and triggers:
 - **Git**: `main` deploys to production. Do not add any AI co-author line or AI attribution to commits or PRs (owner's rule).
 - After visible changes, run `npm run build` before pushing; Netlify fails the deploy on type errors.
 
-## Known gaps and planned work
+## Planned work (do in this order)
 
-- Logos in `components/brand/marks.tsx` are placeholders until the final logo arrives.
-- Emails still come from Supabase's default sender. Plan: custom domain, Resend SMTP, branded templates (see `docs/event-registration.md`).
-- Planned: a second team-registration mode (leader registers and pays for the whole team), hold-to-confirm buttons for submit/login/admin confirms, landscape registration banner, admin-chosen featured events on the home page, committee photos on `/team`, then a full security and load-readiness pass (Cloudflare, Turnstile captcha, auth rate limits, load test).
-- Sample content to delete before launch: users with `@ssa.invalid` emails (names end "(sample)") and articles whose slugs end in `-sample`.
+The owner's agreed task list. Tick items off here (or remove them) as they ship.
+
+1. **Second team-registration mode.** Keep the current flow (each member registers and pays, then joins with the 7-character team code) and add "leader registers the whole team": the leader enters every member's details, pays once, and the team is created. Admins choose per event which mode(s) are allowed (possibly both). Both modes need a strict, secure database design (RLS, `SECURITY DEFINER` functions, no trust in the client).
+2. **Hold-to-confirm buttons.** Replace click-to-submit with a button that fills left to right while held and is clearly labelled "hold", on: event registration submit, login, signup, and admin-panel confirm actions.
+3. **Landscape registration banner.** Change the registration form banner from square to a landscape shape.
+4. **Final logo and header lockup.** Add the final SSA logo when the owner provides it (replace the placeholders in `components/brand/marks.tsx`). Replace the "SUST Science Arena / Shahjalal University" lockup in the header with a small "SUST" on top and "Science Arena" beneath, at the current size.
+5. **Featured events on the home page.** Admins pick which events appear in the homepage events section.
+6. **Team page redesign.** Show a photo for every current Executive Committee member, laid out attractively (the page currently lists names only).
+7. **Security audit and event-day readiness** (after the team work is done). Full audit of the site, plus readiness for 200-500 concurrent users: custom SMTP (Resend) on the SSA domain with branded emails, Cloudflare in front of the domain (DDoS, WAF, rate limits), Cloudflare Turnstile captcha on login, signup and registration, tighter Supabase auth rate limits, a check of Supabase plan limits, and a load test before a real event.
+8. **Pre-launch cleanup.** Delete the test event(s) and test registrations, the sample users (`@ssa.invalid` emails, names ending "(sample)") and the sample articles (slugs ending `-sample`).
+
+## Other known gaps
+
+- Emails still come from Supabase's default sender until item 7 (see `docs/event-registration.md`).
 - The database schema should eventually be exported into this repo (e.g. `supabase/migrations/`) so it is versioned with the code.
