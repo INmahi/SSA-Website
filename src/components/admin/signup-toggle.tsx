@@ -7,15 +7,20 @@ export function SignupToggle({ initial }: { initial: SiteSettings }) {
   const [open, setOpen] = useState(initial.signupsOpen);
   const [msg, setMsg] = useState<string | null>(null);
   const [pending, start] = useTransition();
-  const toggle = () =>
+  const toggle = () => {
+    const next = !open;
+    // Move the switch at once; the spinner beside it shows the save is running.
+    setOpen(next);
+    setMsg(null);
     start(async () => {
-      const next = !open;
       const res = await saveSiteContent("settings", { ...initial, signupsOpen: next });
-      if (res.ok) {
-        setOpen(next);
-        setMsg(next ? "Sign-ups are open." : "Sign-ups are paused.");
-      } else setMsg(res.error);
+      if (res.ok) setMsg(next ? "Saved. Sign-ups are open." : "Saved. Sign-ups are paused.");
+      else {
+        setOpen(!next);
+        setMsg(res.error ?? "Could not save. Please try again.");
+      }
     });
+  };
   return (
     <section className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-line bg-card p-5">
       <div>
@@ -25,17 +30,26 @@ export function SignupToggle({ initial }: { initial: SiteSettings }) {
         </p>
         {msg && <p className="mt-2 text-[13px] text-mute" role="status">{msg}</p>}
       </div>
-      <button
-        type="button"
-        onClick={toggle}
-        disabled={pending}
-        role="switch"
-        aria-checked={open}
-        className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${open ? "bg-signal" : "bg-line"}`}
-      >
-        <span className={`absolute top-1 h-5 w-5 rounded-full bg-paper shadow transition-all ${open ? "left-6" : "left-1"}`} />
-        <span className="sr-only">{open ? "Pause sign-ups" : "Open sign-ups"}</span>
-      </button>
+      <div className="flex shrink-0 items-center gap-3">
+        {pending && (
+          <span className="flex items-center gap-2 text-[13px] text-mute" role="status">
+            <span className="spinner" style={{ width: 14, height: 14 }} aria-hidden />
+            Saving…
+          </span>
+        )}
+        <button
+          type="button"
+          onClick={toggle}
+          disabled={pending}
+          role="switch"
+          aria-checked={open}
+          aria-busy={pending}
+          className={`relative h-7 w-12 shrink-0 rounded-full transition-colors disabled:cursor-wait ${open ? "bg-signal" : "bg-line"} ${pending ? "opacity-70" : ""}`}
+        >
+          <span className={`absolute top-1 h-5 w-5 rounded-full bg-paper shadow transition-all ${open ? "left-6" : "left-1"}`} />
+          <span className="sr-only">{open ? "Pause sign-ups" : "Open sign-ups"}</span>
+        </button>
+      </div>
     </section>
   );
 }
