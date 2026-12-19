@@ -64,11 +64,17 @@ export type SiteConfig = {
   visualPages: { path: string; fullPage?: boolean }[];
 
   /**
-   * CSS selectors of parts that move or change on their own (animations, rotating photos,
-   * counters). They are covered with a solid box in the screenshots so they never cause a
-   * false alarm.
+   * CSS selectors of parts that move or change on their own and are SMALL (counters, a clock).
+   * They are covered with a solid pink box in the screenshots so they never cause a false alarm.
    */
   visualMask: string[];
+
+  /**
+   * CSS selectors of parts that move on their own and are LARGE (a full-screen background
+   * animation, a rotating photo wheel). They are made invisible for the screenshot instead of
+   * boxed, so the text and buttons on top of them are still compared.
+   */
+  visualHide: string[];
 
   /**
    * How much of a screenshot may differ before it counts as changed, as a fraction of its

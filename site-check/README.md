@@ -101,9 +101,10 @@ desktop and phone size, and compared with the saved pictures in
 
 - **Which pages:** home, events and magazine (first screen only, since new events and articles
   change the rest), plus team, alumni, contact and sign-in (whole page).
-- **What is ignored:** the hero animation, the rotating photo wheel and the count-up numbers are
-  covered with a box, animations are frozen, and up to 2% of the pixels may differ (font smoothing).
-  Change `visualMask` or `visualMaxDiffRatio` in the site config to tune this.
+- **What is ignored:** the hero animation and the rotating photo wheel are made invisible, the
+  count-up numbers are covered with a box, animations are frozen, and up to 2% of the pixels may
+  differ (font smoothing). Change `visualHide`, `visualMask` or `visualMaxDiffRatio` in the site
+  config to tune this.
 - **Where the saved pictures come from:** GitHub takes them on its own machines the first time the
   workflow runs and commits them to the branch. Pictures taken on your laptop would differ slightly
   (fonts), so let GitHub take them.

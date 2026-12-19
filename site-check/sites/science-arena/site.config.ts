@@ -60,11 +60,16 @@ const config: SiteConfig = {
     { path: "/auth/login", fullPage: true }, // sign-in page
   ],
 
-  // Parts that move on their own, covered in screenshots (see src/components/home/*).
+  // Small parts that change on their own: covered with a box in screenshots.
   visualMask: [
-    "canvas", //                          hero background animation (field-lines.tsx)
-    ".hero-wheel", //                     rotating photo wheel in the hero (hero-wheel.tsx)
-    "span.tabular-nums[aria-label]", //   count-up numbers (count-up.tsx)
+    "span.tabular-nums[aria-label]", // count-up numbers (src/components/home/count-up.tsx)
+  ],
+
+  // Large moving parts: made invisible in screenshots, so the hero text on top is still compared.
+  // (Boxing the hero canvas would cover the whole first screen of the home page.)
+  visualHide: [
+    "canvas", //      hero background animation (src/components/home/field-lines.tsx)
+    ".hero-wheel", // rotating photo wheel in the hero (src/components/home/hero-wheel.tsx)
   ],
 
   visualMaxDiffRatio: 0.02,

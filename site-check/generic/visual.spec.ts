@@ -17,7 +17,8 @@
  * To keep false alarms away:
  *   - Animations are switched off and the browser asks for "reduced motion", which this site
  *     respects, so fade-ins and moving parts settle at once.
- *   - Parts that change by themselves (visualMask in the site config) are covered with a box.
+ *   - Small parts that change by themselves (visualMask in the site config) are covered with a
+ *     box; large moving parts (visualHide) are made invisible for the screenshot.
  *   - The page is scrolled through first, so lazy images and scroll reveals have all loaded.
  *
  * When a design change is intended, the baselines must be refreshed. See "Updating the
@@ -43,6 +44,12 @@ test.describe("screenshot comparison @visual", () => {
       // fallback font and differ from the baseline.
       await page.evaluate(() => document.fonts.ready);
       await page.evaluate(() => window.scrollTo(0, 0));
+
+      // Make the large moving parts (visualHide) invisible. visibility keeps their space, so the
+      // layout around them is the same as a visitor sees.
+      if (site.visualHide.length) {
+        await page.addStyleTag({ content: `${site.visualHide.join(", ")} { visibility: hidden !important; }` });
+      }
 
       await expect(page).toHaveScreenshot(shotName(path), {
         fullPage: !!fullPage,
