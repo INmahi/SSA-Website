@@ -6,6 +6,9 @@ import { BD_DIVISIONS, isValidLocation } from "@/lib/bd-geo";
 import type { FormState } from "./actions";
 import { getSettings } from "@/lib/data";
 
+/** Where a new account lands: the magazine account page with a welcome note. */
+const WELCOME = "/magazine/me?welcome=1";
+
 const AFF = ["student", "faculty", "researcher", "alumni", "other"];
 
 function safeNext(v: FormDataEntryValue | null) {
@@ -55,7 +58,7 @@ export async function signUp(_prev: FormState, form: FormData): Promise<FormStat
     email,
     password,
     options: {
-      emailRedirectTo: `${origin}/auth/callback?next=/magazine/write`,
+      emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(WELCOME)}`,
       data: { full_name, affiliation, institution, department, division, district },
     },
   });
@@ -64,7 +67,8 @@ export async function signUp(_prev: FormState, form: FormData): Promise<FormStat
     if (/rate/i.test(error.message)) return { error: "Too many sign-ups right now. Please try again in a few minutes." };
     return { error: error.message };
   }
-  // Email confirmation off: we already have a session.
-  if (data.session) redirect(safeNext(form.get("next")) === "/magazine" ? "/magazine/write" : safeNext(form.get("next")));
+  // Email confirmation off: we already have a session. Go to the new account's
+  // page (or where they were heading), never back to the signup form.
+  if (data.session) redirect(safeNext(form.get("next")) === "/magazine" ? WELCOME : safeNext(form.get("next")));
   return { ok: true, confirm: true };
 }

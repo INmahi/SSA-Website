@@ -108,7 +108,8 @@ src/
                 signup-toggle, small-actions, admin-nav, admin-head
     auth/       code-login (email one-time code sign-in for existing accounts)
     brand/      marks.tsx: PLACEHOLDER logos drawn in code. Replace with real logo files.
-    ui/         button (SubmitButton with pending spinner), button-class, field,
+    ui/         button (SubmitButton with pending spinner), button-class, field, password-input
+                (show/hide toggle with the torch-beam reveal; use it for every password field),
                 pending-link, progress (top bar; startProgress/doneProgress), reveal
 
   lib/
@@ -193,7 +194,7 @@ Key functions and triggers:
 | Committee page | `app/(site)/team/page.tsx` (grouping by wing), admin in `components/admin/team-manager.tsx` |
 | Alumni | `lib/alumni-data.ts`, `app/(site)/alumni/page.tsx` |
 | Magazine feed / article / editor / review | `app/(mag)/magazine/*`, `components/magazine/*`, `app/article-actions.ts`; allowed HTML in `lib/sanitize.ts` |
-| Login / signup / sign-in by code | `app/(mag)/auth/*`, `components/magazine/auth-forms.tsx`, `components/auth/code-login.tsx`, `app/auth-actions.ts`, divisions in `lib/bd-geo.ts` |
+| Login / signup / sign-in by code | `app/(mag)/auth/*`, `components/magazine/auth-forms.tsx`, `components/ui/password-input.tsx`, `components/auth/code-login.tsx`, `app/auth-actions.ts`, divisions in `lib/bd-geo.ts` |
 | Admin menu / new admin page | `components/admin/admin-nav.tsx` + a folder under `app/(admin)/admin/` (the layout already blocks non-staff; check `admin` role in the page/action if it is admin-only) |
 | Who can do what | RLS policies and guard triggers in Supabase, plus `staff()` in `app/admin-actions.ts` |
 | Which routes refresh the session | `matcher` in `src/proxy.ts` |

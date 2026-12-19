@@ -9,7 +9,7 @@ export async function proxy(request: NextRequest) {
     if (!code) return NextResponse.next();
     const url = new URL("/auth/callback", request.url);
     url.searchParams.set("code", code);
-    url.searchParams.set("next", "/magazine/write");
+    url.searchParams.set("next", "/magazine/me?welcome=1");
     return NextResponse.redirect(url);
   }
   return updateSession(request);
