@@ -5,6 +5,7 @@ import { signIn, signUp } from "@/app/auth-actions";
 import type { FormState } from "@/app/actions";
 import { SubmitButton } from "@/components/ui/button";
 import { Field, inputClass } from "@/components/ui/field";
+import { PasswordInput } from "@/components/ui/password-input";
 import { BD_DIVISIONS, DIVISION_NAMES } from "@/lib/bd-geo";
 import { AFFILIATIONS } from "@/lib/types";
 
@@ -17,7 +18,7 @@ export function LoginForm({ next }: { next?: string }) {
         <input name="email" type="email" autoComplete="email" required className={inputClass} />
       </Field>
       <Field label="Password">
-        <input name="password" type="password" autoComplete="current-password" required className={inputClass} />
+        <PasswordInput name="password" autoComplete="current-password" required className={inputClass} />
       </Field>
       {state?.error && <p className="text-[14px] text-signal" role="alert">{state.error}</p>}
       <SubmitButton variant="ink" pendingText="Signing in…" className="w-full">Sign in</SubmitButton>
@@ -54,7 +55,7 @@ export function SignupForm({ next }: { next?: string }) {
           <input name="email" type="email" autoComplete="email" required className={inputClass} aria-invalid={!!fe.email} />
         </Field>
         <Field label="Password" error={fe.password} hint="At least 8 characters.">
-          <input name="password" type="password" autoComplete="new-password" minLength={8} required className={inputClass} aria-invalid={!!fe.password} />
+          <PasswordInput name="password" autoComplete="new-password" minLength={8} required className={inputClass} aria-invalid={!!fe.password} />
         </Field>
       </div>
       <div className="grid gap-5 sm:grid-cols-2">
