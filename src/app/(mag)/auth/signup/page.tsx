@@ -1,13 +1,17 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { SignupForm } from "@/components/magazine/auth-forms";
 import { PlateLayer } from "@/components/home/science-plates";
 import Link from "next/link";
-import { getSettings } from "@/lib/data";
+import { getSettings, getViewer } from "@/lib/data";
 
 export const metadata: Metadata = { title: "Create account" };
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const { next } = await searchParams;
+  // Already signed in: go to the account (or where they were heading), not a second sign-up.
+  const { user } = await getViewer();
+  if (user) redirect(next && next.startsWith("/") && !next.startsWith("//") ? next : "/magazine/me");
   const { signupsOpen } = await getSettings();
   return (
     <main className="mx-auto grid min-h-[calc(100svh-var(--header-h))] max-w-[1440px] md:grid-cols-2">

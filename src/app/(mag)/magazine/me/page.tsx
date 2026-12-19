@@ -17,8 +17,8 @@ const LABEL: Record<ArticleStatus, [string, string]> = {
   rejected: ["Not accepted", "bg-signal text-white"],
 };
 
-export default async function MyArticles({ searchParams }: { searchParams: Promise<{ submitted?: string }> }) {
-  const { submitted } = await searchParams;
+export default async function MyArticles({ searchParams }: { searchParams: Promise<{ submitted?: string; welcome?: string }> }) {
+  const { submitted, welcome } = await searchParams;
   const { user, profile, supabase } = await getViewer();
   if (!user) redirect("/auth/login?next=/magazine/me");
   const { data } = await supabase
@@ -33,6 +33,11 @@ export default async function MyArticles({ searchParams }: { searchParams: Promi
 
   return (
     <main className="mx-auto max-w-[1100px] px-5 pb-24 pt-10 md:px-10">
+      {welcome && (
+        <div className="mb-8 border-l-4 border-ok bg-card p-4 text-[15px]" role="status">
+          <strong>Your account is ready and you&apos;re signed in.</strong> This is your account page: your articles and their review status show up here. Use the menu at the top right for your profile and to sign out.
+        </div>
+      )}
       {submitted && (
         <div className="mb-8 border-l-4 border-ok bg-card p-4 text-[15px]" role="status">
           Submitted. A reviewer will read it soon. You&apos;ll see the decision here.

@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { getViewer } from "@/lib/data";
 import { LoginForm } from "@/components/magazine/auth-forms";
 import { CodeLogin } from "@/components/auth/code-login";
 import { PlateLayer } from "@/components/home/science-plates";
@@ -7,6 +9,9 @@ export const metadata: Metadata = { title: "Sign in" };
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ next?: string; mode?: string }> }) {
   const { next, mode } = await searchParams;
+  // Already signed in: go to the account (or where they were heading), not a second sign-up.
+  const { user } = await getViewer();
+  if (user) redirect(next && next.startsWith("/") && !next.startsWith("//") ? next : "/magazine/me");
   return (
     <main className="mx-auto grid min-h-[calc(100svh-var(--header-h))] max-w-[1440px] md:grid-cols-2">
       <div className="relative hidden overflow-hidden bg-ink text-paper md:block">

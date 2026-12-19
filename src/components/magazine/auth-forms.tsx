@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useActionState, useState, type FormEvent } from "react";
 import { signIn, signUp } from "@/app/auth-actions";
 import type { FormState } from "@/app/actions";
 import { SubmitButton } from "@/components/ui/button";
@@ -9,10 +9,18 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { BD_DIVISIONS, DIVISION_NAMES } from "@/lib/bd-geo";
 import { AFFILIATIONS } from "@/lib/types";
 
+/**
+ * React clears a form after each submit. On an error (wrong password, email
+ * already used) that looks like the page reloaded, so keep what was typed.
+ */
+function keepValues(e: FormEvent<HTMLFormElement>) {
+  e.preventDefault();
+}
+
 export function LoginForm({ next }: { next?: string }) {
   const [state, action] = useActionState<FormState, FormData>(signIn, null);
   return (
-    <form action={action} className="grid gap-5">
+    <form action={action} onReset={keepValues} className="grid gap-5">
       <input type="hidden" name="next" value={next ?? ""} />
       <Field label="Email">
         <input name="email" type="email" autoComplete="email" required className={inputClass} />
@@ -45,7 +53,7 @@ export function SignupForm({ next }: { next?: string }) {
   }
 
   return (
-    <form action={action} className="grid gap-5" noValidate>
+    <form action={action} onReset={keepValues} className="grid gap-5" noValidate>
       <input type="hidden" name="next" value={next ?? ""} />
       <Field label="Full name" error={fe.full_name}>
         <input name="full_name" autoComplete="name" required className={inputClass} aria-invalid={!!fe.full_name} />
