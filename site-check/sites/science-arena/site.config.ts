@@ -45,6 +45,10 @@ const config: SiteConfig = {
     /facebook\.(com|net)|fbcdn\.net/, //              Facebook embeds and images often block robots
   ],
 
+  // Never sent to the site: the daily visit to every article must not add a view each day.
+  // (src/components/magazine/article-actions.tsx calls this when an article opens.)
+  blockRequests: [/\/rest\/v1\/rpc\/increment_view/],
+
   // Facebook (every event links its original post) blocks robots, so external links only warn.
   failOnExternalLinks: false,
 

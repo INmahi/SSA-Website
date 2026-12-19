@@ -16,7 +16,7 @@
  */
 import { test, expect, type APIRequestContext } from "@playwright/test";
 import { site } from "../sites";
-import { watchPage, openAndSettle, brokenImages, linksOnPage, formatProblems, type Problem } from "./page-watch";
+import { watchPage, blockRequests, openAndSettle, brokenImages, linksOnPage, formatProblems, type Problem } from "./page-watch";
 
 /** True if a path should not be opened in the browser (sign-in pages, admin...). */
 const isSkipped = (path: string) => site.skipPaths.some((re) => re.test(path));
@@ -37,6 +37,7 @@ test(`every page of ${site.name} loads cleanly and has no broken links`, async (
   test.setTimeout(25 * 60_000);
 
   const origin = new URL(site.baseURL).origin;
+  await blockRequests(page, site);
   const watcher = watchPage(page, site);
   const problems = watcher.problems;
 

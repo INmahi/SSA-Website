@@ -76,6 +76,16 @@ export function watchPage(page: Page, site: SiteConfig) {
 }
 
 /**
+ * Answers the config's blockRequests with an empty 204 without sending them to the site, so a
+ * robot visit doesn't change anything (for example article view counts). Call before opening pages.
+ */
+export async function blockRequests(page: Page, site: SiteConfig) {
+  const block = site.blockRequests ?? [];
+  if (!block.length) return;
+  await page.route((url) => block.some((re) => re.test(url.href)), (route) => route.fulfill({ status: 204, body: "" }));
+}
+
+/**
  * Opens `path`, waits for it to settle and scrolls through it so lazy images, scroll animations
  * and count-up numbers all load. Returns the HTTP status of the page (0 if there was no answer).
  */

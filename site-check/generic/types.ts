@@ -51,6 +51,13 @@ export type SiteConfig = {
   ignoreRequests: RegExp[];
 
   /**
+   * Requests the browser never sends to the live site; they are answered with an empty
+   * "204 No Content" instead. Use it for things a robot visit should not change, such as
+   * view counters. Optional.
+   */
+  blockRequests?: RegExp[];
+
+  /**
    * Whether a broken link to ANOTHER website (Facebook, Google...) fails the run.
    * Many big sites block automated checks, so by default these are only listed as warnings.
    */

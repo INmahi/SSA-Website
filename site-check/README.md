@@ -11,7 +11,8 @@ An automated test that opens the live SUST Science Arena website in a real brows
 2. **No console errors or crashes** on any page (the red errors you'd see in the browser's DevTools).
 3. **No broken links, images or failed requests.** Links to pages it doesn't open (admin, sign-in,
    filtered views) are still asked for a working answer. Links to other websites (mostly Facebook)
-   are listed as warnings only, because those sites block robots.
+   are listed as warnings only, because those sites block robots. The check does not add article
+   views: its call to the view counter is never sent to the site (`blockRequests` in the site config).
 4. **Sign-in works** with a test account.
 5. **Registration works for real**: the test account opens a hidden test event, presses
    "Register now", submits the form, sees it in "My events" as Confirmed, and then the

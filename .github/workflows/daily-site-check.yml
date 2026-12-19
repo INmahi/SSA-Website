@@ -27,7 +27,9 @@
 #   The commit message has [skip netlify], so it never triggers a site deploy.
 #
 # COST
-#   Free: the repository is public, and public repositories get unlimited GitHub Actions minutes.
+#   The repository is private, so runs use the account's free GitHub Actions minutes (2,000 a
+#   month on the Free plan). A full run takes about 5 to 10 minutes, so a daily run uses roughly
+#   150 to 300 minutes a month.
 
 name: Daily site check
 

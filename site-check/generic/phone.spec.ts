@@ -14,10 +14,11 @@
  */
 import { test, expect } from "@playwright/test";
 import { site } from "../sites";
-import { watchPage, openAndSettle, brokenImages, formatProblems } from "./page-watch";
+import { watchPage, blockRequests, openAndSettle, brokenImages, formatProblems } from "./page-watch";
 
 for (const path of site.phonePaths) {
   test(`phone size: ${path} fits the screen and loads cleanly`, async ({ page }) => {
+    await blockRequests(page, site);
     const watcher = watchPage(page, site);
     watcher.setCurrent(path);
 
