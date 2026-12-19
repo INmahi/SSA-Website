@@ -1,0 +1,58 @@
+/**
+ * generic/types.ts
+ *
+ * The shape of a "site config": everything the generic checks need to know about one website.
+ * The generic checks (crawl.spec.ts, phone.spec.ts) work on any site; each site only fills in
+ * this object in its own folder, e.g. sites/science-arena/site.config.ts.
+ *
+ * To check a new website later: copy sites/science-arena/site.config.ts into
+ * sites/<new-site>/site.config.ts, change the values, and run with SITE=<new-site>.
+ */
+
+export type SiteConfig = {
+  /** Short name used in reports, e.g. "SUST Science Arena". */
+  name: string;
+
+  /** Full address of the live site, no trailing slash, e.g. "https://example.org". */
+  baseURL: string;
+
+  /** Pages the crawler starts from. It follows links from these to find the rest of the site. */
+  startPaths: string[];
+
+  /**
+   * Pages the crawler should NOT open in a browser (sign-in pages, admin, editors...).
+   * Links to them are still checked for a working answer from the server, just not rendered.
+   * Each entry is a regular expression tested against the path, e.g. /^\/admin/.
+   */
+  skipPaths: RegExp[];
+
+  /** Stop after this many pages, so a site with endless links can't run forever. */
+  maxPages: number;
+
+  /** Pages to open at phone size in phone.spec.ts. */
+  phonePaths: string[];
+
+  /**
+   * Optional: accessible name of the phone menu button (the "hamburger"), e.g. "Open menu".
+   * When set, phone.spec.ts taps it on the first phone page and checks a menu appears.
+   */
+  phoneMenuButton?: string;
+
+  /**
+   * Browser console errors that are known and harmless. Any console error whose text matches
+   * one of these regular expressions is ignored. Keep this list short: every entry hides errors.
+   */
+  ignoreConsole: RegExp[];
+
+  /**
+   * Network requests to ignore (ads, analytics, third-party widgets that fail for robots).
+   * Matched against the full request URL.
+   */
+  ignoreRequests: RegExp[];
+
+  /**
+   * Whether a broken link to ANOTHER website (Facebook, Google...) fails the run.
+   * Many big sites block automated checks, so by default these are only listed as warnings.
+   */
+  failOnExternalLinks: boolean;
+};

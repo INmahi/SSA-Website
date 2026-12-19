@@ -1,0 +1,17 @@
+{
+  "name": "ssa-site-check",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Daily automated check of the live SUST Science Arena website (Playwright).",
+  "scripts": {
+    "test": "playwright test",
+    "test:public": "playwright test --grep-invert @account",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@supabase/supabase-js": "^2.120.1",
+    "@types/node": "^22.20.8",
+    "typescript": "^5.9.3"
+  }
+}
