@@ -1,0 +1,143 @@
+# .github/workflows/daily-site-check.yml
+#
+# Runs the automated check of the live Science Arena site (the site-check/ folder).
+#
+# WHEN IT RUNS
+#   - Every day at 7:00 AM Bangladesh time (01:00 UTC; GitHub schedules use UTC).
+#     GitHub can start scheduled runs a few minutes late when it is busy.
+#   - Whenever you press "Run workflow" on the Actions tab (workflow_dispatch). Tick
+#     "Refresh the saved screenshots" there after an intended design change (see below).
+#   - On pull requests that change the checker itself, so changes to it are tested first.
+#
+# WHAT HAPPENS WHEN SOMETHING FAILS
+#   1. GitHub emails you that the run failed (Settings > Notifications > Actions on GitHub;
+#      on by default for failed runs).
+#   2. As a backup, this workflow opens an issue titled "Daily site check failed" (or adds a
+#      comment to it if it's already open), which also emails you as the repository owner.
+#      Close the issue once the site is fixed.
+#   3. The full report with screenshots is kept for 14 days under the run's "Artifacts". For a
+#      screenshot that changed, it holds the expected, actual and diff (changes in red) pictures.
+#   Nothing is sent when everything passes.
+#
+# SAVED SCREENSHOTS (baselines) for the screenshot comparison
+#   They live in site-check/sites/science-arena/screenshots/ and must be taken on GitHub's own
+#   machines (fonts differ between computers). This workflow takes them and commits them itself:
+#   - automatically, the first time, when the folder doesn't exist yet;
+#   - whenever you run it by hand with "Refresh the saved screenshots" ticked.
+#   The commit message has [skip netlify], so it never triggers a site deploy.
+#
+# COST
+#   The repository is private, so runs use the account's free GitHub Actions minutes (2,000 a
+#   month on the Free plan). A full run takes about 5 to 10 minutes, so a daily run uses roughly
+#   150 to 300 minutes a month.
+
+name: Daily site check
+
+on:
+  schedule:
+    - cron: "0 1 * * *" # 01:00 UTC = 07:00 Asia/Dhaka
+  workflow_dispatch:
+    inputs:
+      update_screenshots:
+        description: "Refresh the saved screenshots (tick after an intended design change)"
+        type: boolean
+        default: false
+  pull_request:
+    paths:
+      - "site-check/**"
+      - ".github/workflows/daily-site-check.yml"
+
+# Never run two checks at the same time (they would share the test account).
+concurrency:
+  group: daily-site-check
+  cancel-in-progress: false
+
+permissions:
+  contents: write # only used to commit refreshed screenshot baselines
+  issues: write # only used to open the "Daily site check failed" issue
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: site-check
+    env:
+      CI: "true"
+      SITE: science-arena
+      # The test account. Add these under Settings > Secrets and variables > Actions.
+      # If they are missing, the sign-in and registration checks are skipped, not failed.
+      SITECHECK_EMAIL: ${{ secrets.SITECHECK_EMAIL }}
+      SITECHECK_PASSWORD: ${{ secrets.SITECHECK_PASSWORD }}
+
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+        with:
+          # Check out the branch itself (not a temporary merge copy), so refreshed screenshots
+          # can be committed back to it.
+          ref: ${{ github.head_ref || github.ref_name }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site-check/package-lock.json
+
+      - name: Install the checker (Playwright and helpers)
+        run: npm ci
+
+      - name: Install the Chrome browser Playwright uses
+        run: npx playwright install --with-deps chromium
+
+      - name: Take and save the screenshot baselines (first run, or when asked)
+        # Runs when you ticked "Refresh the saved screenshots", or when no baselines exist yet.
+        # It photographs the pages, then commits the pictures to this branch.
+        if: ${{ inputs.update_screenshots || hashFiles('site-check/sites/science-arena/screenshots/**') == '' }}
+        run: |
+          # Take fresh pictures. "|| true": a page that fails to load is reported by the next step.
+          npm run update-screenshots || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git add sites/science-arena/screenshots
+          if git diff --cached --quiet; then
+            echo "Screenshots unchanged, nothing to commit."
+          else
+            git commit -m "Update site-check screenshot baselines [skip netlify]"
+            git push origin "HEAD:${{ github.head_ref || github.ref_name }}"
+          fi
+
+      - name: Check the live site
+        run: npx playwright test
+
+      - name: Keep the report and screenshots (failed runs only)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-check-report
+          path: |
+            site-check/playwright-report/
+            site-check/test-results/
+          retention-days: 14
+
+      - name: Open or update the "Daily site check failed" issue
+        # Only for the real daily or manual runs, not for pull requests.
+        if: failure() && github.event_name != 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const title = "Daily site check failed";
+            const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const body = `The site check failed on ${new Date().toUTCString()}.\n\n` +
+              `Open the run to see which check failed and why: ${run}\n` +
+              `The report with screenshots is under "Artifacts" on that page.\n\n` +
+              `Close this issue once the site is fixed.`;
+            const { data: open } = await github.rest.issues.listForRepo({ ...context.repo, state: "open", per_page: 100 });
+            const existing = open.find((i) => i.title === title && !i.pull_request);
+            if (existing) {
+              await github.rest.issues.createComment({ ...context.repo, issue_number: existing.number, body });
+            } else {
+              await github.rest.issues.create({ ...context.repo, title, body });
+            }

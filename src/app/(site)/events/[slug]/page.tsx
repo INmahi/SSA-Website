@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { getEvent, getEvents } from "@/lib/data";
+import { getEvent, getEvents, isHiddenEvent } from "@/lib/data";
 import { formatDate, formatDateRange, formatTime } from "@/lib/format";
 import { mediaUrl } from "@/lib/storage";
 import { EVENT_CATEGORIES } from "@/lib/types";
@@ -19,7 +19,13 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const e = await getEvent((await params).slug);
   if (!e) return {};
-  return { title: e.title, description: e.summary ?? undefined, openGraph: { images: e.cover_url ? [mediaUrl(e.cover_url)!] : [] } };
+  return {
+    title: e.title,
+    description: e.summary ?? undefined,
+    openGraph: { images: e.cover_url ? [mediaUrl(e.cover_url)!] : [] },
+    // Hidden test events (daily site check) must not show up in Google.
+    ...(isHiddenEvent(e.slug) ? { robots: { index: false, follow: false } } : {}),
+  };
 }
 
 export default async function EventPage({ params }: { params: Promise<{ slug: string }> }) {

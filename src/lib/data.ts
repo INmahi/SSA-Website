@@ -82,12 +82,24 @@ export async function getPublishedArticle(slug: string) {
   }, null, "article");
 }
 
+/**
+ * Events whose slug starts with this are hidden test events used by the daily site check
+ * (site-check/ folder). They stay published, so the test can register on them, but they are
+ * left out of every public list. An event's slug comes from its title, so an event titled
+ * "Sitecheck test event" is hidden. Keep in sync with site-check/sites/science-arena/site.config.ts.
+ */
+export const HIDDEN_EVENT_PREFIX = "sitecheck-";
+
+/** True for a hidden test event (see HIDDEN_EVENT_PREFIX). */
+export const isHiddenEvent = (slug: string) => slug.startsWith(HIDDEN_EVENT_PREFIX);
+
 export async function getEvents(limit = 100) {
   return safe(async () => {
     const { data, error } = await createPublicClient()
       .from("events")
       .select("*")
       .eq("published", true)
+      .not("slug", "like", `${HIDDEN_EVENT_PREFIX}%`) // hidden test events
       .order("starts_at", { ascending: false })
       .limit(limit);
     if (error) throw error;

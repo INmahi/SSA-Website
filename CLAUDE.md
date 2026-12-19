@@ -36,7 +36,9 @@ npm run lint
 npx tsx scripts/build-plates.tsx   # only after editing science-plates.tsx: regenerates public/plates/*.svg
 ```
 
-There is no test suite. Verify with `npm run build` and by clicking through the affected pages.
+There are no unit tests. Verify with `npm run build` and by clicking through the affected pages.
+
+A daily end-to-end check of the **live** site lives in `site-check/` (Playwright, its own `package.json`, kept out of the Next.js build). It runs at 7 AM Dhaka on GitHub Actions (`.github/workflows/daily-site-check.yml`): crawls every public page for console errors, broken links/images and failed requests, signs in with a test account, does a real registration on a hidden test event and removes it again, does a phone-size pass, and compares screenshots of the main pages with saved baselines (`site-check/sites/science-arena/screenshots/`; after an intended design change, refresh them with the workflow's "Refresh the saved screenshots" option). See `site-check/README.md`. If you rename pages, change the login form, the registration form or "My events", update `site-check/sites/science-arena/account.spec.ts` too.
 
 Environment variables (`.env.example`): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (the publishable key, safe in the browser), `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_MEDIA_DRIVER` (`supabase` or later `r2`), `NEXT_PUBLIC_MEDIA_BASE_URL`. Never commit `.env.local` or any secret key.
 
@@ -125,6 +127,8 @@ src/
                      for cacheable anonymous reads), proxy.ts (session refresh), env.ts
 
 docs/event-registration.md   Plan and status of event registration, emails, spam protection
+site-check/                  Daily Playwright check of the live site (see site-check/README.md)
+.github/workflows/daily-site-check.yml   Runs site-check every day at 7 AM Dhaka
 scripts/build-plates.tsx     Regenerates public/plates/*.svg
 public/plates/               Static SVG science plates
 ```
@@ -146,7 +150,7 @@ The schema is **not** stored in this repo; it lives in the Supabase project (ins
 | `fields` | The 24 science fields for magazine filtering (id, name, Bangla name, colour). |
 | `articles` | Magazine articles: content (JSON + sanitized HTML), `status` (`draft`, `pending`, `changes_requested`, `published`, `rejected`), featured, counts, reviewer note. |
 | `article_likes` | One row per user per article; a trigger keeps `articles.like_count` in sync. |
-| `events` | Events plus registration settings: `reg_mode` (`off`/`members`/`anyone`), open/close times, capacity, intro, `reg_fields` (jsonb form definition), `reg_payment` (bKash txid), `reg_banner`, `team_mode`, `team_min`/`team_max`, guest-account settings. |
+| `events` | Events (an event whose slug starts with `sitecheck-` is a hidden test event, left out of public lists by `getEvents`) plus registration settings: `reg_mode` (`off`/`members`/`anyone`), open/close times, capacity, intro, `reg_fields` (jsonb form definition), `reg_payment` (bKash txid), `reg_banner`, `team_mode`, `team_min`/`team_max`, guest-account settings. |
 | `event_registrations` | Answers (jsonb), `status` (`pending`/`confirmed`/`attended`/`cancelled`), txid, `team_id`, `user_id` (may be a guest account). |
 | `event_teams` | Teams per event with a 7-character join `code` and a leader. |
 | `team_members` | Executive committee shown on `/team` (name, role, wing group, photo, sort, active). |
@@ -161,6 +165,7 @@ Key functions and triggers:
 - `register_for_event(...)`: every registration check (mode, dates, capacity, required answers, duplicates, txid).
 - `create_team`, `join_team`, `leave_team`, `remove_team_member`, `my_team`, `my_confirmed_reg`, `gen_team_code`.
 - `increment_view`, `sync_like_count`.
+- `sitecheck_clear_my_registrations()`: lets a signed-in user delete their own registrations on hidden test events only (slug `sitecheck-%`); used by the daily site check. Source: `site-check/sql/sitecheck-cleanup.sql`.
 - `purge_expired_guests()`: run nightly by pg_cron (`purge-expired-guests`, 03:15 UTC); deletes temporary guest accounts after their events' delete date.
 - Edge Function `provision-participant`: on confirmation, links a registration to an account, creating a temporary guest account if needed. (`tmp-photo-import` is an old stub and can be deleted.)
 
@@ -217,7 +222,7 @@ The owner's agreed task list. Tick items off here (or remove them) as they ship.
 5. **Featured events on the home page.** Admins pick which events appear in the homepage events section.
 6. **Team page redesign.** Show a photo for every current Executive Committee member, laid out attractively (the page currently lists names only).
 7. **Security audit and event-day readiness** (after the team work is done). Full audit of the site, plus readiness for 200-500 concurrent users: custom SMTP (Resend) on the SSA domain with branded emails, Cloudflare in front of the domain (DDoS, WAF, rate limits), Cloudflare Turnstile captcha on login, signup and registration, tighter Supabase auth rate limits, a check of Supabase plan limits, and a load test before a real event.
-8. **Pre-launch cleanup.** Delete the test event(s) and test registrations, the sample users (`@ssa.invalid` emails, names ending "(sample)") and the sample articles (slugs ending `-sample`).
+8. **Pre-launch cleanup.** Delete the test event(s) and test registrations, the sample users (`@ssa.invalid` emails, names ending "(sample)") and the sample articles (slugs ending `-sample`). **Keep** the hidden daily-check event (slug starting `sitecheck-`) and its "Site Check" test account: the daily site check needs them.
 
 ## Other known gaps
 

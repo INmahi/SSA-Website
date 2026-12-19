@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { RegistrationForm } from "@/components/events/registration-form";
-import { getEvent, getViewer } from "@/lib/data";
+import { getEvent, getViewer, isHiddenEvent } from "@/lib/data";
 import { formatDate, formatDateRange } from "@/lib/format";
 import { regState } from "@/lib/registration";
 import Image from "next/image";
@@ -15,7 +15,13 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const e = await getEvent((await params).slug);
-  return e ? { title: `Register: ${e.title}`, description: e.summary ?? undefined } : {};
+  if (!e) return {};
+  return {
+    title: `Register: ${e.title}`,
+    description: e.summary ?? undefined,
+    // Hidden test events (daily site check) must not show up in Google.
+    ...(isHiddenEvent(e.slug) ? { robots: { index: false, follow: false } } : {}),
+  };
 }
 
 export default async function RegisterPage({ params }: { params: Promise<{ slug: string }> }) {

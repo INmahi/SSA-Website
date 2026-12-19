@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // The daily site checker has its own package and settings (site-check/README.md).
+    "site-check/**",
   ]),
 ]);
 

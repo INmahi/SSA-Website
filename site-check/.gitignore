@@ -1,0 +1,5 @@
+# Installed packages and the files Playwright writes after each run.
+node_modules/
+playwright-report/
+test-results/
+.auth/

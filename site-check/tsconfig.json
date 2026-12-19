@@ -1,0 +1,17 @@
+{
+  // TypeScript settings for the site checker only.
+  // The website itself uses the tsconfig.json one folder up; this folder is kept out of
+  // that build so the checker can never break a Netlify deploy.
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "types": ["node"]
+  },
+  "include": ["**/*.ts"],
+  "exclude": ["node_modules", "playwright-report", "test-results"]
+}
