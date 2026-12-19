@@ -4,9 +4,11 @@
  * Tells Playwright (the browser-testing tool) what to run and how.
  *
  * Two "projects" run on every check:
- *   - desktop: the full-site crawl (generic/crawl.spec.ts) plus the site's own checks
- *              (sites/<site>/*.spec.ts, e.g. sign-in and test registration), in a desktop Chrome.
- *   - phone:   the phone-size pass (generic/phone.spec.ts), in a phone-sized Chrome.
+ *   - desktop: the full-site crawl (generic/crawl.spec.ts), the site's own checks
+ *              (sites/<site>/*.spec.ts, e.g. sign-in and test registration) and the screenshot
+ *              comparison (generic/visual.spec.ts), in a desktop Chrome.
+ *   - phone:   the phone-size pass (generic/phone.spec.ts) and the screenshot comparison, in a
+ *              phone-sized Chrome.
  *
  * Which site is checked comes from sites/index.ts (SITE environment variable, default
  * "science-arena"). Run everything with `npx playwright test` from this folder.
@@ -23,6 +25,10 @@ export default defineConfig({
   // Time limit for one test. The crawl raises its own limit (it visits ~100 pages).
   timeout: 2 * 60_000,
   expect: { timeout: 15_000 },
+
+  // Where screenshot baselines are kept: one folder per site and per screen size, e.g.
+  // sites/science-arena/screenshots/phone/home.png. They are committed to git.
+  snapshotPathTemplate: `{testDir}/sites/${SITE_NAME}/screenshots/{projectName}/{arg}{ext}`,
 
   // On GitHub, try a failed test once more before calling it broken, so a one-off network
   // blip doesn't send you an email. Locally, fail at once so problems are easy to see.
@@ -50,12 +56,12 @@ export default defineConfig({
   projects: [
     {
       name: "desktop",
-      testMatch: [/generic[\\/]crawl\.spec\.ts$/, new RegExp(`sites[\\\\/]${SITE_NAME}[\\\\/].*\\.spec\\.ts$`)],
+      testMatch: [/generic[\\/](crawl|visual)\.spec\.ts$/, new RegExp(`sites[\\\\/]${SITE_NAME}[\\\\/].*\\.spec\\.ts$`)],
       use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } },
     },
     {
       name: "phone",
-      testMatch: /generic[\\/]phone\.spec\.ts$/,
+      testMatch: /generic[\\/](phone|visual)\.spec\.ts$/,
       use: { ...devices["Pixel 7"] }, // Chrome on a 412px-wide phone screen, with touch
     },
   ],

@@ -47,6 +47,27 @@ const config: SiteConfig = {
 
   // Facebook (every event links its original post) blocks robots, so external links only warn.
   failOnExternalLinks: false,
+
+  // Screenshot comparison (generic/visual.spec.ts). The club pages that rarely change are
+  // photographed whole; pages that get new events or articles often only show their first screen.
+  visualPages: [
+    { path: "/" }, //                          home: first screen (hero, header)
+    { path: "/events" }, //                    events: first screen
+    { path: "/magazine" }, //                  magazine: first screen
+    { path: "/team", fullPage: true },
+    { path: "/alumni", fullPage: true },
+    { path: "/contact", fullPage: true },
+    { path: "/auth/login", fullPage: true }, // sign-in page
+  ],
+
+  // Parts that move on their own, covered in screenshots (see src/components/home/*).
+  visualMask: [
+    "canvas", //                          hero background animation (field-lines.tsx)
+    ".hero-wheel", //                     rotating photo wheel in the hero (hero-wheel.tsx)
+    "span.tabular-nums[aria-label]", //   count-up numbers (count-up.tsx)
+  ],
+
+  visualMaxDiffRatio: 0.02,
 };
 
 export default config;

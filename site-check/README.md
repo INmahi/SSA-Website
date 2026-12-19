@@ -18,6 +18,10 @@ An automated test that opens the live SUST Science Arena website in a real brows
    registration is removed again so nothing piles up.
 6. **Phone size**: the main pages and the test event's pages fit a phone screen (no sideways
    scrolling) and the menu button opens the menu.
+7. **Screenshot comparison**: the main pages are photographed at desktop and phone size and
+   compared with saved pictures. A page that still loads but looks wrong (overlapping text, a
+   squashed or missing section, styles not loading) fails the check. See
+   [Screenshot comparison](#screenshot-comparison) below.
 
 Checks 4 and 5 are skipped (not failed) until you finish the one-time setup below.
 
@@ -82,8 +86,40 @@ Add two secrets:
   recording. Unzip it and open `playwright-report/index.html`.
 - Close the issue once the site is fixed.
 
+If a **screenshot** changed, the report shows three pictures for that page: *expected* (the saved
+one), *actual* (today) and *diff* (what changed, in red). If the change is a bug, fix the site. If
+you meant it (a redesign, new homepage text), refresh the screenshots as below.
+
 Make sure GitHub can email you: on github.com, **Settings > Notifications > Actions** should have
 email turned on for failed workflows (it is by default).
+
+## Screenshot comparison
+
+The pages in `visualPages` (in `sites/science-arena/site.config.ts`) are photographed every day at
+desktop and phone size, and compared with the saved pictures in
+`sites/science-arena/screenshots/desktop/` and `.../phone/`.
+
+- **Which pages:** home, events and magazine (first screen only, since new events and articles
+  change the rest), plus team, alumni, contact and sign-in (whole page).
+- **What is ignored:** the hero animation, the rotating photo wheel and the count-up numbers are
+  covered with a box, animations are frozen, and up to 2% of the pixels may differ (font smoothing).
+  Change `visualMask` or `visualMaxDiffRatio` in the site config to tune this.
+- **Where the saved pictures come from:** GitHub takes them on its own machines the first time the
+  workflow runs and commits them to the branch. Pictures taken on your laptop would differ slightly
+  (fonts), so let GitHub take them.
+
+### Updating the screenshots
+
+Do this after a design or content change that you **meant**, when the daily check flags it:
+
+1. On GitHub: **Actions** > **Daily site check** > **Run workflow**.
+2. Tick **Refresh the saved screenshots** and press **Run workflow**.
+
+The run photographs every page again, commits the new pictures (the commit says `[skip netlify]`,
+so the site is not redeployed) and then runs the full check against them.
+
+On your own computer, `npm run update-screenshots` does the same, but commit those pictures only if
+you are fine with small font differences causing a failed run the next morning.
 
 ## How the pieces fit together
 
@@ -93,13 +129,15 @@ email turned on for failed workflows (it is by default).
 site-check/
   package.json            The checker's own packages (Playwright, Supabase client). Separate from the
                           website, so it can never break a Netlify deploy.
-  playwright.config.ts    Two runs: "desktop" (crawl + account checks) and "phone" (phone-size pass).
+  playwright.config.ts    Two runs: "desktop" (crawl, account checks, screenshots) and "phone"
+                          (phone-size pass, screenshots). Also where saved screenshots are kept.
   generic/                Works on ANY website. Reads its settings from the site config.
     types.ts                What a site config contains (start pages, pages to skip, ...).
     page-watch.ts           Watches a browser tab for console errors, crashes, failed requests and
                             broken images; helpers to open, scroll and read pages.
     crawl.spec.ts           Follows every link and opens every page; checks links and images.
     phone.spec.ts           Opens the main pages at phone size; checks width and the menu.
+    visual.spec.ts          Screenshot comparison of the main pages (runs at desktop and phone size).
   sites/
     index.ts                Chooses the site to check (SITE environment variable, default science-arena).
     science-arena/
@@ -107,6 +145,7 @@ site-check/
                             and the (public) Supabase address and key.
       account.spec.ts       Science Arena only: sign in, register on the hidden test event, check
                             "My events", remove the registration, phone check of those pages.
+      screenshots/          Saved pictures for the screenshot comparison (made by GitHub Actions).
   support/
     env.ts                  Reads the test account login from the secrets.
     supabase.ts             Finds the test event and removes the test registration, signed in as the
@@ -126,6 +165,7 @@ npm install
 npx playwright install chromium
 npx playwright test                      # everything (account checks skip without the login)
 npm run test:public                      # only the public checks
+npm run test:visual                      # only the screenshot comparison
 npx playwright show-report               # open the last report in the browser
 ```
 

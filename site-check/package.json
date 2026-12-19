@@ -6,6 +6,8 @@
   "scripts": {
     "test": "playwright test",
     "test:public": "playwright test --grep-invert @account",
+    "test:visual": "playwright test --grep @visual",
+    "update-screenshots": "playwright test --grep @visual --update-snapshots=all",
     "report": "playwright show-report"
   },
   "devDependencies": {

@@ -55,4 +55,25 @@ export type SiteConfig = {
    * Many big sites block automated checks, so by default these are only listed as warnings.
    */
   failOnExternalLinks: boolean;
+
+  /**
+   * Pages to photograph for the screenshot comparison (generic/visual.spec.ts), at desktop and
+   * phone size. fullPage: true photographs the whole page; otherwise only the first screen (what
+   * a visitor sees before scrolling), which changes less often when new content is added.
+   */
+  visualPages: { path: string; fullPage?: boolean }[];
+
+  /**
+   * CSS selectors of parts that move or change on their own (animations, rotating photos,
+   * counters). They are covered with a solid box in the screenshots so they never cause a
+   * false alarm.
+   */
+  visualMask: string[];
+
+  /**
+   * How much of a screenshot may differ before it counts as changed, as a fraction of its
+   * pixels (0.02 = 2%). Small differences come from font smoothing; a broken layout changes
+   * far more.
+   */
+  visualMaxDiffRatio: number;
 };
