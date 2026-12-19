@@ -65,6 +65,11 @@ export async function signUp(_prev: FormState, form: FormData): Promise<FormStat
   if (error) {
     if (/registered|exists/i.test(error.message)) return { fieldErrors: { email: "An account with this email already exists. Try signing in." } };
     if (/rate/i.test(error.message)) return { error: "Too many sign-ups right now. Please try again in a few minutes." };
+    // Supabase's own "Allow new users to sign up" switch (Auth settings) is off.
+    if (error.code === "signup_disabled" || /signups? not allowed/i.test(error.message)) {
+      console.error("[signup] Supabase Auth has sign-ups disabled: turn on 'Allow new users to sign up' in the Supabase dashboard.");
+      return { error: "New accounts can't be created right now. Please try again later or contact us." };
+    }
     return { error: error.message };
   }
   // Email confirmation off: we already have a session. Go to the new account's

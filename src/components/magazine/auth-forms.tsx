@@ -28,7 +28,7 @@ export function LoginForm({ next }: { next?: string }) {
       <Field label="Password">
         <PasswordInput name="password" autoComplete="current-password" required className={inputClass} />
       </Field>
-      {state?.error && <p className="text-[14px] text-signal" role="alert">{state.error}</p>}
+      {state?.error && <p className="border-l-4 border-signal bg-card px-4 py-3 text-[14px] font-medium text-signal" role="alert">{state.error}</p>}
       <SubmitButton variant="ink" pendingText="Signing in…" className="w-full">Sign in</SubmitButton>
       <p className="text-[14px] text-ink-2">
         New here? <Link href={`/auth/signup${next ? `?next=${encodeURIComponent(next)}` : ""}`} className="font-semibold underline underline-offset-4 hover:text-signal">Create an account</Link>
@@ -121,7 +121,7 @@ export function SignupForm({ next }: { next?: string }) {
         </Field>
       </div>
       <p className="eyebrow">Country: Bangladesh</p>
-      {state?.error && <p className="text-[14px] text-signal" role="alert">{state.error}</p>}
+      {state?.error && <p className="border-l-4 border-signal bg-card px-4 py-3 text-[14px] font-medium text-signal" role="alert">{state.error}</p>}
       <SubmitButton variant="primary" pendingText="Creating account…" className="w-full">Create account</SubmitButton>
       <p className="text-[14px] text-ink-2">
         Already have an account? <Link href="/auth/login" className="font-semibold underline underline-offset-4 hover:text-signal">Sign in</Link>
