@@ -46,6 +46,7 @@ test(`every page of ${site.name} loads cleanly and has no broken links`, async (
   const foundOn = new Map<string, string>(); //    link address -> first page it was found on
   const toCheckOnly = new Set<string>(); //         same-site links checked by status only
   const external = new Set<string>(); //            links to other websites
+  const throttled: string[] = []; //               pages refused once, then fine on a retry
 
   // ---- Step 1-3: crawl the site page by page ----
   while (queue.length && visited.size < site.maxPages) {
@@ -54,7 +55,16 @@ test(`every page of ${site.name} loads cleanly and has no broken links`, async (
     visited.add(path);
     watcher.setCurrent(path);
 
-    const status = await openAndSettle(page, path);
+    const before = problems.length;
+    let status = await openAndSettle(page, path);
+    if (status === 403 || status === 429) {
+      // Netlify sometimes refuses a burst of robot requests from GitHub's machines (403/429).
+      // Wait and try once more; only a page that is still refused counts as a problem.
+      problems.splice(before);
+      await page.waitForTimeout(10_000);
+      status = await openAndSettle(page, path);
+      if (status < 400) throttled.push(path);
+    }
     if (status === 0 || status >= 400) {
       problems.push({ page: path, kind: "page-status", detail: `page answered ${status || "nothing"}` });
       continue; // nothing useful to read on an error page
@@ -106,6 +116,9 @@ test(`every page of ${site.name} loads cleanly and has no broken links`, async (
   }
 
   // ---- Step 5: report ----
+  if (throttled.length) {
+    testInfo.annotations.push({ type: "warning", description: `${throttled.length} page(s) were refused once (403/429) and loaded on a retry: ${throttled.join(", ")}` });
+  }
   await testInfo.attach("pages-checked.txt", { body: [...visited].join("\n"), contentType: "text/plain" });
   if (visited.size >= site.maxPages) {
     testInfo.annotations.push({ type: "warning", description: `stopped at maxPages (${site.maxPages}); raise it in the site config` });
